@@ -2,6 +2,7 @@ from datetime import date
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
+from app.consultes import pressupostos_mes
 from app.db import get_db
 from app.format import centims_a_text, es_mes_valid, text_a_centims
 
@@ -47,15 +48,6 @@ def _elimina_pressupost(db, categoria_id, mes):
     db.commit()
 
 
-def _pressupostos_del_mes(db, mes):
-    return db.execute(
-        "SELECT p.categoria_id, c.nom AS categoria, p.limit_centims "
-        "FROM pressupost p JOIN categoria c ON c.id = p.categoria_id "
-        "WHERE p.mes = ? ORDER BY casefold(c.nom)",
-        (mes,),
-    ).fetchall()
-
-
 def _mostra_pagina(db, mes, valors=None, errors=None):
     categories = db.execute(
         "SELECT id, nom FROM categoria WHERE tipus = 'despesa' ORDER BY casefold(nom)"
@@ -64,7 +56,7 @@ def _mostra_pagina(db, mes, valors=None, errors=None):
         "pressupostos/index.html",
         mes=mes,
         categories=categories,
-        pressupostos=_pressupostos_del_mes(db, mes),
+        pressupostos=pressupostos_mes(db, mes),
         valors=valors or {"categoria": "", "limit": ""},
         errors=errors or {},
     )

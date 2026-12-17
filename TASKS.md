@@ -71,7 +71,7 @@ Llegenda: `RF` = requisit funcional · `RNF` = requisit no funcional · `dep.` =
 
 - [x] **T24** · Pàgina `GET/POST /pressupostos?mes=AAAA-MM` per assignar, modificar (si ja existeix, s'actualitza) i eliminar el límit mensual de cada categoria de despesa. Rebutjar categories d'ingrés i límits ≤ 0. Tests: escenaris "Assignar un pressupost", "Només un pressupost per categoria i mes" i "No es pot assignar pressupost a una categoria d'ingrés". *(RF-16 · dep. T23)*
 - [x] **T25** · Afegir a `consultes.py` el càlcul de l'estat de cada pressupost del mes: gastat, límit, percentatge i estat (`ok` < 80 %, `avis` de 80 % a < 100 %, `superat` ≥ 100 %). Test: esquema "Estat del pressupost segons el percentatge consumit" (5 exemples) sobre la funció. *(RF-17, RF-18, RF-19 · dep. T24, T19)*
-- [ ] **T26** · Mostrar les barres de progrés (verd, taronja o vermell) i els avisos "<Categoria>: has superat el 80 % del pressupost" / "<Categoria>: has superat el pressupost" a `/pressupostos` i al bloc "Pressupostos del mes" del dashboard. Test: esquema "Estat del pressupost segons el percentatge consumit" sobre l'HTML del dashboard. *(RF-17, RF-18, RF-19 · dep. T25, T20)*
+- [x] **T26** · Mostrar les barres de progrés (verd, taronja o vermell) i els avisos "<Categoria>: has superat el 80 % del pressupost" / "<Categoria>: has superat el pressupost" a `/pressupostos` i al bloc "Pressupostos del mes" del dashboard. Test: esquema "Estat del pressupost segons el percentatge consumit" sobre l'HTML del dashboard. *(RF-17, RF-18, RF-19 · dep. T25, T20)*
 
 **Objectius d'estalvi**
 

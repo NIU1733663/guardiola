@@ -1,0 +1,5 @@
+{% macro barra(percentatge, color, etiqueta) %}
+<div class="barra" role="progressbar" aria-label="{{ etiqueta }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ [percentatge, 100]|min }}">
+  <div class="barra-plena barra-{{ color }}" style="width: {{ [percentatge, 100]|min }}%"></div>
+</div>
+{% endmacro %}

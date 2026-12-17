@@ -97,3 +97,58 @@ def test_rf16_mes_invalid_mostra_avis(client):
 
     assert resposta.status_code == 200
     assert "Mes no vàlid" in _text(resposta)
+
+
+AVIS_80 = "Oci: has superat el 80 % del pressupost"
+AVIS_100 = "Oci: has superat el pressupost"
+
+
+@pytest.mark.parametrize("ruta", ["/dashboard", "/pressupostos"])
+@pytest.mark.parametrize(
+    "gastat,percentatge,color,avis",
+    [
+        ("50,00", "50 %", "verd", None),
+        ("80,00", "80 %", "taronja", AVIS_80),
+        ("95,00", "95 %", "taronja", AVIS_80),
+        ("100,00", "100 %", "vermell", AVIS_100),
+        ("130,00", "130 %", "vermell", AVIS_100),
+    ],
+)
+def test_rf17_rf18_rf19_estat_del_pressupost(
+    client, app, ruta, gastat, percentatge, color, avis
+):
+    _assignar(client, app, "Oci", "100,00")
+    client.post(
+        "/moviments/nou",
+        data={
+            "tipus": "despesa",
+            "import": gastat,
+            "data": "10/12/2026",
+            "categoria": str(_id_categoria(app, "Oci")),
+        },
+    )
+
+    cos = _text(client.get(f"{ruta}?mes=2026-12"))
+
+    assert f"{gastat} € de 100,00 € · <strong>{percentatge}</strong>" in cos
+    for altre_color in ("verd", "taronja", "vermell"):
+        assert (f"barra-{altre_color}" in cos) == (altre_color == color)
+    for possible_avis in (AVIS_80, AVIS_100):
+        assert (possible_avis in cos) == (possible_avis == avis)
+
+
+def test_rf18_avis_80_te_el_text_exacte_de_l_especificacio(client, app):
+    _assignar(client, app, "Transport", "10,00")
+    client.post(
+        "/moviments/nou",
+        data={
+            "tipus": "despesa",
+            "import": "8,00",
+            "data": "10/12/2026",
+            "categoria": str(_id_categoria(app, "Transport")),
+        },
+    )
+
+    cos = _text(client.get(URL))
+
+    assert "Transport: has superat el 80 % del pressupost" in cos

@@ -7,7 +7,7 @@ from app.blueprints.moviments import (
     ultims_moviments,
     valors_inicials,
 )
-from app.consultes import resum_mes
+from app.consultes import pressupostos_mes, resum_mes
 from app.db import get_db
 from app.format import es_mes_valid
 
@@ -26,6 +26,7 @@ def index():
         "dashboard.html",
         mes=mes,
         resum=resum_mes(db, mes),
+        pressupostos=pressupostos_mes(db, mes),
         moviments=ultims_moviments(db, mes),
         categories=categories_agrupades(db),
         valors=valors_inicials(),

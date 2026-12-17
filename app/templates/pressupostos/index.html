@@ -44,7 +44,8 @@
           <button type="submit" name="accio" value="eliminar">Eliminar</button>
         </form>
       </div>
-      <p>Límit: {{ pressupost.limit_centims|euros }}</p>
+      <p>Límit: {{ pressupost.limit|euros }}</p>
+      {% include "pressupostos/_estat.html" %}
     </article>
     {% else %}
     <p>No hi ha cap pressupost aquest mes.</p>

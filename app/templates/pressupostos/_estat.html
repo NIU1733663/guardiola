@@ -1,0 +1,9 @@
+{% from "_barra.html" import barra %}
+{% set colors = {'ok': 'verd', 'avis': 'taronja', 'superat': 'vermell'} %}
+{{ barra(pressupost.percentatge, colors[pressupost.estat], pressupost.categoria) }}
+<p>{{ pressupost.gastat|euros }} de {{ pressupost.limit|euros }} · <strong>{{ pressupost.percentatge }} %</strong></p>
+{% if pressupost.estat == 'avis' %}
+<p class="avis avis-taronja">{{ pressupost.categoria }}: has superat el 80 % del pressupost</p>
+{% elif pressupost.estat == 'superat' %}
+<p class="avis avis-vermell">{{ pressupost.categoria }}: has superat el pressupost</p>
+{% endif %}

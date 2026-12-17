@@ -24,6 +24,22 @@
   {% endfor %}
 </section>
 
+<section aria-labelledby="titol-pressupostos">
+  <h2 id="titol-pressupostos">Pressupostos del mes</h2>
+  {% if pressupostos %}
+  <div class="targetes">
+    {% for pressupost in pressupostos %}
+    <article class="targeta pressupost">
+      <h3>{{ pressupost.categoria }}</h3>
+      {% include "pressupostos/_estat.html" %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>No hi ha cap pressupost aquest mes. <a href="{{ url_for('pressupostos.index', mes=mes) }}">Assignar-ne un</a></p>
+  {% endif %}
+</section>
+
 <div class="columnes">
   <section aria-labelledby="titol-nou">
     <h2 id="titol-nou">Nou moviment</h2>
