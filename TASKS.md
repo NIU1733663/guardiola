@@ -49,7 +49,7 @@ Llegenda: `RF` = requisit funcional · `RNF` = requisit no funcional · `dep.` =
 
 **Resum mensual i dashboard**
 
-- [ ] **T19** · Crear `app/consultes.py` amb les consultes SQL agregades (`SUM ... GROUP BY tipus`) que calculen ingressos, despeses i saldo d'un mes i el saldo acumulat fins a l'últim dia del mes. Tests unitaris amb les dades de l'escenari "Càlcul del resum del mes". *(RF-14, RNF-04 · dep. T03)*
+- [x] **T19** · Crear `app/consultes.py` amb les consultes SQL agregades (`SUM ... GROUP BY tipus`) que calculen ingressos, despeses i saldo d'un mes i el saldo acumulat fins a l'últim dia del mes. Tests unitaris amb les dades de l'escenari "Càlcul del resum del mes". *(RF-14, RNF-04 · dep. T03)*
 - [ ] **T20** · Pàgina `GET /dashboard?mes=AAAA-MM` amb el selector de mes i les 4 targetes de resum. Mes actual per defecte; si el format és invàlid, mostrar el mes actual i l'avís "Mes no vàlid". Tests: escenaris "Càlcul del resum del mes", "Mes sense moviments", "Mes per defecte" i "Mes amb format invàlid". *(RF-14, RF-15 · dep. T19, T06)*
 - [ ] **T21** · Afegir al dashboard el formulari "Nou moviment" (envia a `/moviments/nou` i torna al dashboard) i la taula dels 5 últims moviments del mes amb les accions Editar i Esborrar. Test: després de crear un moviment des del dashboard, apareix a la taula i les targetes s'actualitzen. *(RF-06, RF-10, RF-14 · dep. T20, T17, T18)*
 
