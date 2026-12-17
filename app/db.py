@@ -5,6 +5,20 @@ from flask import current_app, g
 from flask.cli import with_appcontext
 
 
+CATEGORIES_PREDETERMINADES = [
+    ("Feina", "ingres", "#2E7D32"),
+    ("Beca", "ingres", "#388E3C"),
+    ("Classes particulars", "ingres", "#43A047"),
+    ("Altres ingressos", "ingres", "#66BB6A"),
+    ("Menjar", "despesa", "#D32F2F"),
+    ("Transport", "despesa", "#E53935"),
+    ("Oci", "despesa", "#F44336"),
+    ("Menjar fora", "despesa", "#EF5350"),
+    ("Estudis", "despesa", "#C62828"),
+    ("Altres despeses", "despesa", "#B71C1C"),
+]
+
+
 def get_db():
     if "db" not in g:
         g.db = sqlite3.connect(
@@ -22,13 +36,25 @@ def close_db(e=None):
         db.close()
 
 
+def inserir_categories_predeterminades(db):
+    total = db.execute("SELECT COUNT(*) FROM categoria").fetchone()[0]
+    if total:
+        return
+    db.executemany(
+        "INSERT INTO categoria (nom, tipus, color) VALUES (?, ?, ?)",
+        CATEGORIES_PREDETERMINADES,
+    )
+
+
 def init_db():
     db = get_db()
     try:
         with current_app.open_resource("schema.sql") as f:
             db.executescript(f.read().decode("utf8"))
     except FileNotFoundError:
-        pass
+        return
+    inserir_categories_predeterminades(db)
+    db.commit()
 
 
 @click.command("init-db")

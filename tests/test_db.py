@@ -23,10 +23,10 @@ def test_rnf01_schema_import_zero_es_rebutja(app):
         db = get_db()
         db.execute(
             "INSERT INTO categoria (nom, tipus, color) VALUES (?, ?, ?)",
-            ("Transport", "despesa", "#336699"),
+            ("Prova", "despesa", "#336699"),
         )
         categoria_id = db.execute(
-            "SELECT id FROM categoria WHERE nom = ?", ("Transport",)
+            "SELECT id FROM categoria WHERE nom = ?", ("Prova",)
         ).fetchone()["id"]
 
         with pytest.raises(sqlite3.IntegrityError):
