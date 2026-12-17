@@ -58,3 +58,47 @@ def test_rnf06_categories_mostra_menu_principal(client):
     assert 'href="/dashboard"' in cos
     assert 'href="/moviments"' in cos
     assert 'href="/categories"' in cos
+
+
+def test_rf02_llistat_categories_separat_i_ordenat(client, app):
+    with app.app_context():
+        init_db()
+
+    resposta = client.get("/categories")
+
+    assert resposta.status_code == 200
+    cos = resposta.get_data(as_text=True)
+    assert "Ingressos" in cos
+    assert "Despeses" in cos
+    for nom in [
+        "Feina",
+        "Beca",
+        "Classes particulars",
+        "Altres ingressos",
+        "Menjar",
+        "Transport",
+        "Oci",
+        "Menjar fora",
+        "Estudis",
+        "Altres despeses",
+    ]:
+        assert nom in cos
+
+    pos_ingressos = cos.find("Ingressos")
+    pos_despeses = cos.find("Despeses")
+    assert pos_ingressos < cos.find("Feina") < pos_despeses
+    assert pos_despeses < cos.find("Transport")
+
+    ingressos_ordenats = ["Altres ingressos", "Beca", "Classes particulars", "Feina"]
+    despeses_ordenades = [
+        "Altres despeses",
+        "Estudis",
+        "Menjar",
+        "Menjar fora",
+        "Oci",
+        "Transport",
+    ]
+    posicions_ingressos = [cos.find(n) for n in ingressos_ordenats]
+    posicions_despeses = [cos.find(n) for n in despeses_ordenades]
+    assert posicions_ingressos == sorted(posicions_ingressos)
+    assert posicions_despeses == sorted(posicions_despeses)

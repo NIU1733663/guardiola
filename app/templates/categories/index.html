@@ -2,4 +2,26 @@
 {% block titol %}Categories · Guardiola{% endblock %}
 {% block contingut %}
 <h1>Categories</h1>
+
+<section aria-labelledby="titol-ingressos">
+  <h2 id="titol-ingressos">Ingressos</h2>
+  <ul>
+    {% for categoria in ingressos %}
+      <li>{{ categoria["nom"] }}</li>
+    {% else %}
+      <li>No hi ha categories d'ingrés.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section aria-labelledby="titol-despeses">
+  <h2 id="titol-despeses">Despeses</h2>
+  <ul>
+    {% for categoria in despeses %}
+      <li>{{ categoria["nom"] }}</li>
+    {% else %}
+      <li>No hi ha categories de despesa.</li>
+    {% endfor %}
+  </ul>
+</section>
 {% endblock %}
