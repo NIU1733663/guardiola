@@ -72,7 +72,7 @@ def nova():
         if not errors:
             db = get_db()
             duplicada = db.execute(
-                "SELECT id FROM categoria WHERE nom = ? COLLATE NOCASE AND tipus = ?",
+                "SELECT id FROM categoria WHERE casefold(nom) = casefold(?) AND tipus = ?",
                 (nom, tipus),
             ).fetchone()
             if duplicada:
@@ -125,7 +125,7 @@ def editar(categoria_id):
 
         if not errors:
             duplicada = db.execute(
-                "SELECT id FROM categoria WHERE nom = ? COLLATE NOCASE AND tipus = ? AND id != ?",
+                "SELECT id FROM categoria WHERE casefold(nom) = casefold(?) AND tipus = ? AND id != ?",
                 (nom, categoria["tipus"], categoria_id),
             ).fetchone()
             if duplicada:

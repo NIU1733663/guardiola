@@ -19,6 +19,12 @@ CATEGORIES_PREDETERMINADES = [
 ]
 
 
+def _casefold(text):
+    if text is None:
+        return None
+    return str(text).casefold()
+
+
 def get_db():
     if "db" not in g:
         g.db = sqlite3.connect(
@@ -27,6 +33,7 @@ def get_db():
         )
         g.db.row_factory = sqlite3.Row
         g.db.execute("PRAGMA foreign_keys = ON")
+        g.db.create_function("casefold", 1, _casefold)
     return g.db
 
 

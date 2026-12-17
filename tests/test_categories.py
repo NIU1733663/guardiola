@@ -171,6 +171,35 @@ def test_rf04_rebutjar_un_nom_de_categoria_duplicat(client, app):
         assert despres == abans
 
 
+def test_rf04_rebutjar_duplicat_amb_accents_en_crear(client, app):
+    with app.app_context():
+        init_db()
+        db = get_db()
+        db.execute(
+            "INSERT INTO categoria (nom, tipus, color) VALUES (?, ?, ?)",
+            ("Gimnàs", "despesa", "#AABBCC"),
+        )
+        db.commit()
+        abans = db.execute(
+            "SELECT COUNT(*) FROM categoria WHERE tipus = 'despesa'"
+        ).fetchone()[0]
+
+    resposta = client.post(
+        "/categories/nova",
+        data={"nom": "GIMNÀS", "tipus": "despesa"},
+    )
+
+    assert resposta.status_code == 400
+    cos = resposta.get_data(as_text=True)
+    assert "Ja existeix una categoria amb aquest nom" in cos
+
+    with app.app_context():
+        despres = get_db().execute(
+            "SELECT COUNT(*) FROM categoria WHERE tipus = 'despesa'"
+        ).fetchone()[0]
+        assert despres == abans
+
+
 def test_rf03_reanomenar_una_categoria(client, app):
     with app.app_context():
         init_db()
@@ -240,6 +269,37 @@ def test_rf04_rebutjar_duplicat_en_renomenar(client, app):
     with app.app_context():
         db = get_db()
         actual = db.execute(
+            "SELECT nom FROM categoria WHERE id = ?",
+            (categoria_id,),
+        ).fetchone()
+        assert actual["nom"] == "Oci"
+
+
+def test_rf04_rebutjar_duplicat_amb_accents_en_renomenar(client, app):
+    with app.app_context():
+        init_db()
+        db = get_db()
+        db.execute(
+            "INSERT INTO categoria (nom, tipus, color) VALUES (?, ?, ?)",
+            ("Gimnàs", "despesa", "#AABBCC"),
+        )
+        db.commit()
+        categoria_id = db.execute(
+            "SELECT id FROM categoria WHERE nom = ? AND tipus = ?",
+            ("Oci", "despesa"),
+        ).fetchone()["id"]
+
+    resposta = client.post(
+        f"/categories/{categoria_id}/editar",
+        data={"nom": "GIMNÀS"},
+    )
+
+    assert resposta.status_code == 400
+    cos = resposta.get_data(as_text=True)
+    assert "Ja existeix una categoria amb aquest nom" in cos
+
+    with app.app_context():
+        actual = get_db().execute(
             "SELECT nom FROM categoria WHERE id = ?",
             (categoria_id,),
         ).fetchone()

@@ -86,11 +86,12 @@ def nou():
             errors["categoria"] = "La categoria no existeix"
         else:
             try:
+                categoria_id = int(categoria_id_text)
                 categoria_row = db.execute(
                     "SELECT id, nom, tipus FROM categoria WHERE id = ?",
-                    (int(categoria_id_text),),
+                    (categoria_id,),
                 ).fetchone()
-            except ValueError:
+            except (ValueError, OverflowError):
                 categoria_row = None
             if categoria_row is None:
                 errors["categoria"] = "La categoria no existeix"

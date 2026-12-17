@@ -114,3 +114,28 @@ def test_rf07_rebutjar_moviments_amb_dades_invalides(
     with app.app_context():
         count = get_db().execute("SELECT COUNT(*) AS c FROM moviment").fetchone()["c"]
         assert count == 0
+
+
+def test_rf07_rebutjar_id_categoria_fora_de_rang(client, app):
+    with app.app_context():
+        init_db()
+
+    resposta = client.post(
+        "/moviments/nou",
+        data={
+            "tipus": "despesa",
+            "import": "12,50",
+            "data": "02/12/2026",
+            "categoria": "99999999999999999999999",
+            "descripcio": "",
+        },
+    )
+
+    assert resposta.status_code == 400
+    cos = resposta.get_data(as_text=True)
+    assert "La categoria no existeix" in cos
+    assert "12,50" in cos
+
+    with app.app_context():
+        count = get_db().execute("SELECT COUNT(*) AS c FROM moviment").fetchone()["c"]
+        assert count == 0
