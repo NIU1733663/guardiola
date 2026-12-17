@@ -10,6 +10,7 @@
     {% if errors.get('nom') %}<p class="error-camp">{{ errors['nom'] }}</p>{% endif %}
   </div>
 
+  {% if mostra_tipus %}
   <div class="camp">
     <label for="tipus">Tipus</label>
     <select id="tipus" name="tipus" required>
@@ -18,6 +19,9 @@
     </select>
     {% if errors.get('tipus') %}<p class="error-camp">{{ errors['tipus'] }}</p>{% endif %}
   </div>
+  {% else %}
+  <p>Tipus: {{ 'Ingrés' if valors['tipus'] == 'ingres' else 'Despesa' }}</p>
+  {% endif %}
 
   <div class="accions-formulari">
     <button type="submit">Desar</button>

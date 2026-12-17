@@ -10,7 +10,10 @@
   <h2 id="titol-ingressos">Ingressos</h2>
   <ul class="llista-categories">
     {% for categoria in ingressos %}
-      <li>{{ categoria["nom"] }}</li>
+      <li>
+        {{ categoria["nom"] }}
+        <a href="{{ url_for('categories.editar', categoria_id=categoria['id']) }}">Editar</a>
+      </li>
     {% else %}
       <li>No hi ha categories d'ingrés.</li>
     {% endfor %}
@@ -21,7 +24,10 @@
   <h2 id="titol-despeses">Despeses</h2>
   <ul class="llista-categories">
     {% for categoria in despeses %}
-      <li>{{ categoria["nom"] }}</li>
+      <li>
+        {{ categoria["nom"] }}
+        <a href="{{ url_for('categories.editar', categoria_id=categoria['id']) }}">Editar</a>
+      </li>
     {% else %}
       <li>No hi ha categories de despesa.</li>
     {% endfor %}

@@ -1,6 +1,6 @@
 import sqlite3
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from app.db import get_db
 
@@ -22,6 +22,16 @@ def _color_per_categoria(db, tipus):
         "SELECT COUNT(*) FROM categoria WHERE tipus = ?", (tipus,)
     ).fetchone()[0]
     return paleta[total % len(paleta)]
+
+
+def _obte_categoria_o_404(db, categoria_id):
+    categoria = db.execute(
+        "SELECT id, nom, tipus, color FROM categoria WHERE id = ?",
+        (categoria_id,),
+    ).fetchone()
+    if categoria is None:
+        abort(404)
+    return categoria
 
 
 @bp.get("")
@@ -84,6 +94,7 @@ def nova():
             errors=errors,
             titol="Nova categoria",
             accio=url_for("categories.nova"),
+            mostra_tipus=True,
         ), 400
 
     return render_template(
@@ -92,4 +103,57 @@ def nova():
         errors={},
         titol="Nova categoria",
         accio=url_for("categories.nova"),
+        mostra_tipus=True,
+    )
+
+
+@bp.route("/<int:categoria_id>/editar", methods=["GET", "POST"])
+def editar(categoria_id):
+    db = get_db()
+    categoria = _obte_categoria_o_404(db, categoria_id)
+    valors = {"nom": categoria["nom"], "tipus": categoria["tipus"]}
+    errors = {}
+
+    if request.method == "POST":
+        valors["nom"] = request.form.get("nom", "")
+        nom = _normalitza_nom(valors["nom"])
+
+        if not nom:
+            errors["nom"] = "El nom és obligatori"
+        elif len(nom) > 30:
+            errors["nom"] = "El nom ha de tenir com a màxim 30 caràcters"
+
+        if not errors:
+            duplicada = db.execute(
+                "SELECT id FROM categoria WHERE nom = ? COLLATE NOCASE AND tipus = ? AND id != ?",
+                (nom, categoria["tipus"], categoria_id),
+            ).fetchone()
+            if duplicada:
+                errors["nom"] = "Ja existeix una categoria amb aquest nom"
+            else:
+                db.execute(
+                    "UPDATE categoria SET nom = ? WHERE id = ?",
+                    (nom, categoria_id),
+                )
+                db.commit()
+                flash("Categoria actualitzada.", "ok")
+                return redirect(url_for("categories.index"))
+
+        valors["nom"] = request.form.get("nom", "")
+        return render_template(
+            "categories/form.html",
+            valors=valors,
+            errors=errors,
+            titol="Editar categoria",
+            accio=url_for("categories.editar", categoria_id=categoria_id),
+            mostra_tipus=False,
+        ), 400
+
+    return render_template(
+        "categories/form.html",
+        valors=valors,
+        errors=errors,
+        titol="Editar categoria",
+        accio=url_for("categories.editar", categoria_id=categoria_id),
+        mostra_tipus=False,
     )

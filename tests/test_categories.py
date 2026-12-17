@@ -169,3 +169,86 @@ def test_rf04_rebutjar_un_nom_de_categoria_duplicat(client, app):
             "SELECT COUNT(*) FROM categoria WHERE tipus = 'despesa'"
         ).fetchone()[0]
         assert despres == abans
+
+
+def test_rf03_reanomenar_una_categoria(client, app):
+    with app.app_context():
+        init_db()
+        db = get_db()
+        categoria = db.execute(
+            "SELECT id FROM categoria WHERE nom = ? AND tipus = ?",
+            ("Oci", "despesa"),
+        ).fetchone()
+        categoria_id = categoria["id"]
+        db.execute(
+            "INSERT INTO moviment (tipus, import_centims, data, categoria_id, descripcio, creat_el) "
+            "VALUES ('despesa', 1250, '2026-12-02', ?, 'Cinema', '2026-12-02 10:00:00')",
+            (categoria_id,),
+        )
+        db.commit()
+
+    resposta = client.post(
+        f"/categories/{categoria_id}/editar",
+        data={"nom": "Oci i cultura"},
+        follow_redirects=True,
+    )
+
+    assert resposta.status_code == 200
+    cos = resposta.get_data(as_text=True)
+    assert "Oci i cultura" in cos
+    assert "Oci</li>" not in cos.replace("Oci i cultura", "")
+
+    with app.app_context():
+        db = get_db()
+        antiga = db.execute(
+            "SELECT id FROM categoria WHERE nom = ? AND tipus = ?",
+            ("Oci", "despesa"),
+        ).fetchone()
+        nova = db.execute(
+            "SELECT id, tipus FROM categoria WHERE nom = ? AND tipus = ?",
+            ("Oci i cultura", "despesa"),
+        ).fetchone()
+        moviment = db.execute(
+            "SELECT categoria_id FROM moviment WHERE descripcio = ?",
+            ("Cinema",),
+        ).fetchone()
+        assert antiga is None
+        assert nova is not None
+        assert nova["tipus"] == "despesa"
+        assert moviment["categoria_id"] == nova["id"]
+
+
+def test_rf04_rebutjar_duplicat_en_renomenar(client, app):
+    with app.app_context():
+        init_db()
+        db = get_db()
+        categoria = db.execute(
+            "SELECT id FROM categoria WHERE nom = ? AND tipus = ?",
+            ("Oci", "despesa"),
+        ).fetchone()
+        categoria_id = categoria["id"]
+
+    resposta = client.post(
+        f"/categories/{categoria_id}/editar",
+        data={"nom": "transport"},
+    )
+
+    assert resposta.status_code == 400
+    cos = resposta.get_data(as_text=True)
+    assert "Ja existeix una categoria amb aquest nom" in cos
+
+    with app.app_context():
+        db = get_db()
+        actual = db.execute(
+            "SELECT nom FROM categoria WHERE id = ?",
+            (categoria_id,),
+        ).fetchone()
+        assert actual["nom"] == "Oci"
+
+
+def test_rf03_renomenar_categoria_inexistent_retorna_404(client, app):
+    with app.app_context():
+        init_db()
+
+    resposta = client.get("/categories/9999/editar")
+    assert resposta.status_code == 404
