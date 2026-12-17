@@ -57,3 +57,21 @@ def pressupostos_mes(db, mes):
         }
         for fila in files
     ]
+
+
+def objectius_amb_progres(db):
+    """Objectius amb l'import acumulat i el percentatge (enter) assolit."""
+    files = db.execute(
+        "SELECT o.id, o.nom, o.data_limit, o.import_objectiu_centims AS objectiu, "
+        "COALESCE(SUM(a.import_centims), 0) AS acumulat "
+        "FROM objectiu_estalvi o LEFT JOIN aportacio a ON a.objectiu_id = o.id "
+        "GROUP BY o.id ORDER BY o.id"
+    ).fetchall()
+    return [
+        {
+            **dict(fila),
+            "percentatge": fila["acumulat"] * 100 // fila["objectiu"],
+            "assolit": fila["acumulat"] >= fila["objectiu"],
+        }
+        for fila in files
+    ]

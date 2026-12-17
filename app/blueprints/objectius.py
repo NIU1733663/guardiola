@@ -2,6 +2,7 @@ from datetime import date
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
+from app.consultes import objectius_amb_progres
 from app.db import get_db
 from app.format import data_a_iso, text_a_centims
 
@@ -47,13 +48,9 @@ def _valida_aportacio(valors):
 
 def _mostra_llistat(aportacio=None, errors=None):
     """`aportacio` són els valors rebutjats, amb l'id del seu objectiu."""
-    objectius = get_db().execute(
-        "SELECT id, nom, import_objectiu_centims, data_limit "
-        "FROM objectiu_estalvi ORDER BY id"
-    ).fetchall()
     html = render_template(
         "objectius/index.html",
-        objectius=objectius,
+        objectius=objectius_amb_progres(get_db()),
         avui=date.today().isoformat(),
         aportacio=aportacio or {},
         errors=errors or {},

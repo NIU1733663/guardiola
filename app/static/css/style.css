@@ -196,3 +196,10 @@ h1 { margin-top: 0; }
 .objectiu h2 { font-size: 1.15rem; color: var(--text); }
 .objectiu p { margin: 0.5rem 0 0; }
 .aportacio { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--vora); }
+.etiqueta {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: var(--ok);
+  font-size: 0.8rem;
+}

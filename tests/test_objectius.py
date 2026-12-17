@@ -131,3 +131,48 @@ def test_rf21_aportacio_invalida_es_rebutja(client, app, import_, data, missatge
 
 def test_rf21_objectiu_inexistent_retorna_404(client):
     assert _aportar(client, "50,00", objectiu_id=9999).status_code == 404
+
+
+def test_rf20_un_objectiu_nou_te_un_progres_del_0(client):
+    _crear_objectiu(client, data_limit="30/06/2027")
+
+    cos = _text(client.get("/objectius"))
+
+    assert "<strong>0 %</strong>" in cos
+    assert "Assolit" not in cos
+
+
+def test_rf21_rf22_aportacions_i_percentatge_assolit(client):
+    _crear_objectiu(client)
+    _crear_objectiu(client, nom="Portàtil", import_="800,00")
+    _aportar(client, "50,00")
+
+    resposta = _aportar(client, "25,00", follow_redirects=True)
+
+    cos = _text(resposta)
+    assert "75,00 € de 300,00 €" in cos
+    assert "<strong>25 %</strong>" in cos
+    assert "width: 25%" in cos
+    assert "0,00 € de 800,00 €" in cos
+    assert "Assolit" not in cos
+
+
+def test_rf22_objectiu_assolit(client):
+    _crear_objectiu(client)
+    _aportar(client, "280,00")
+
+    cos = _text(_aportar(client, "40,00", follow_redirects=True))
+
+    assert "Assolit" in cos
+    assert "320,00 € de 300,00 €" in cos
+    assert "width: 100%" in cos
+
+
+def test_rf22_assolit_amb_l_import_exacte_i_no_abans(client):
+    _crear_objectiu(client)
+
+    cos = _text(_aportar(client, "299,99", follow_redirects=True))
+    assert "<strong>99 %</strong>" in cos
+    assert "Assolit" not in cos
+
+    assert "Assolit" in _text(_aportar(client, "0,01", follow_redirects=True))

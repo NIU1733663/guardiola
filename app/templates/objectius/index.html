@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_barra.html" import barra %}
 {% block titol %}Objectius · Guardiola{% endblock %}
 {% block contingut %}
 <div class="capcalera-pagina">
@@ -9,8 +10,9 @@
 <div class="targetes">
   {% for objectiu in objectius %}
   <article class="targeta objectiu">
-    <h2>{{ objectiu.nom }}</h2>
-    <p>Objectiu: {{ objectiu.import_objectiu_centims|euros }}</p>
+    <h2>{{ objectiu.nom }}{% if objectiu.assolit %} <span class="etiqueta">Assolit</span>{% endif %}</h2>
+    {{ barra(objectiu.percentatge, 'verd', objectiu.nom) }}
+    <p>{{ objectiu.acumulat|euros }} de {{ objectiu.objectiu|euros }} · <strong>{{ objectiu.percentatge }} %</strong></p>
     {% if objectiu.data_limit %}<p>Data límit: {{ objectiu.data_limit|data }}</p>{% endif %}
     {% set rebutjada = aportacio.objectiu_id == objectiu.id %}
     <form method="post" action="{{ url_for('objectius.aportar', objectiu_id=objectiu.id) }}" class="aportacio" novalidate>
