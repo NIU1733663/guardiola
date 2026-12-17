@@ -136,3 +136,10 @@ h1 { margin-top: 0; }
 
 .error-camp { margin: 0.35rem 0 0; color: var(--error); }
 .accions-formulari { display: flex; gap: 1rem; align-items: center; }
+
+.taula-moviments { width: 100%; border-collapse: collapse; background: var(--blanc); }
+.taula-moviments th, .taula-moviments td {
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--vora);
+  text-align: left;
+}

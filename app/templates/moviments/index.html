@@ -1,5 +1,29 @@
 {% extends "base.html" %}
 {% block titol %}Moviments · Guardiola{% endblock %}
 {% block contingut %}
-<h1>Moviments</h1>
+<div class="capcalera-pagina">
+  <h1>Moviments</h1>
+  <a class="boto" href="{{ url_for('moviments.nou') }}">Nou moviment</a>
+</div>
+
+{% if moviments %}
+<table class="taula-moviments">
+  <thead>
+    <tr><th>Data</th><th>Tipus</th><th>Categoria</th><th>Descripció</th><th>Import</th></tr>
+  </thead>
+  <tbody>
+    {% for moviment in moviments %}
+    <tr>
+      <td>{{ moviment.data }}</td>
+      <td>{{ 'Ingrés' if moviment.tipus == 'ingres' else 'Despesa' }}</td>
+      <td>{{ moviment.categoria }}</td>
+      <td>{{ moviment.descripcio }}</td>
+      <td>{{ moviment.import_centims|euros }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Encara no hi ha moviments.</p>
+{% endif %}
 {% endblock %}

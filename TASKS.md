@@ -38,7 +38,7 @@ Llegenda: `RF` = requisit funcional · `RNF` = requisit no funcional · `dep.` =
 
 **Moviments**
 
-- [ ] **T11** · Formulari i alta de moviment (`GET/POST /moviments/nou`): tipus, import, data, categoria (desplegable agrupat per tipus) i descripció opcional (màxim 100 caràcters). Desa l'import en cèntims. Test: escenari "Registrar una despesa vàlida". *(RF-06, RNF-02 · dep. T05, T07)*
+- [x] **T11** · Formulari i alta de moviment (`GET/POST /moviments/nou`): tipus, import, data, categoria (desplegable agrupat per tipus) i descripció opcional (màxim 100 caràcters). Desa l'import en cèntims. Test: escenari "Registrar una despesa vàlida". *(RF-06, RNF-02 · dep. T05, T07)*
 - [ ] **T12** · Validació al servidor del formulari de moviment: import (via `text_a_centims`), data vàlida, categoria existent i tipus coincident amb la categoria. En cas d'error: codi 400, missatge per camp i valors conservats. Test: esquema "Rebutjar moviments amb dades invàlides" (7 exemples). *(RF-07, RNF-03 · dep. T11)*
 - [ ] **T13** · Pàgina `GET /moviments` amb el llistat ordenat per data descendent i, a igualtat de data, per `id` descendent. Ingressos en verd amb `+` i despeses en vermell amb `-`. Test: escenari "Llistat ordenat per data descendent". *(RF-10 · dep. T11)*
 - [ ] **T14** · Filtres del llistat per mes (`mes=AAAA-MM`) i per categoria (`categoria=<id>`), combinables i conservats a la URL. Test: escenari "Filtrar per mes i categoria". *(RF-11 · dep. T13)*
