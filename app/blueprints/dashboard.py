@@ -32,6 +32,7 @@ def index():
         mes=mes,
         resum=resum_mes(db, mes),
         pressupostos=pressupostos_mes(db, mes),
+        per_categoria=despesa_per_categoria(db, mes),
         moviments=ultims_moviments(db, mes),
         categories=categories_agrupades(db),
         valors=valors_inicials(),

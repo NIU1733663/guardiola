@@ -203,3 +203,8 @@ h1 { margin-top: 0; }
   color: var(--ok);
   font-size: 0.8rem;
 }
+
+.grafics { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.grafics .targeta { min-width: 0; }
+.grafics h3 { margin: 0 0 0.75rem; }
+.grafic { position: relative; height: 280px; }

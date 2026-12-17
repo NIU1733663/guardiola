@@ -209,3 +209,30 @@ def test_rf25_evolucio_amb_canvi_d_any(client):
 
 def test_rf26_mes_invalid_retorna_400(client):
     assert client.get("/api/dashboard?mes=2026-13").status_code == 400
+
+
+MISSATGE_SENSE_DESPESES = "Encara no hi ha despeses aquest mes"
+
+
+def test_rf24_mes_sense_despeses(client, app):
+    _moviment(app, "Oci", 3500, "2026-12-05")
+    _moviment(app, "Feina", 64000, "2027-01-05")
+
+    cos = client.get("/dashboard?mes=2027-01").get_data(as_text=True)
+
+    assert MISSATGE_SENSE_DESPESES in cos
+    assert 'id="grafic-categories"' not in cos
+    assert 'id="grafic-evolucio"' in cos
+
+
+def test_rf24_rf25_mes_amb_despeses_mostra_els_dos_grafics(client, app):
+    _moviment(app, "Oci", 3500, "2026-12-05")
+
+    cos = client.get("/dashboard?mes=2026-12").get_data(as_text=True)
+
+    assert MISSATGE_SENSE_DESPESES not in cos
+    assert 'id="grafic-categories"' in cos
+    assert 'id="grafic-evolucio"' in cos
+    assert 'data-url="/api/dashboard?mes=2026-12"' in cos
+    assert "https://cdn.jsdelivr.net/npm/chart.js@" in cos
+    assert client.get("/static/js/dashboard.js").status_code == 200

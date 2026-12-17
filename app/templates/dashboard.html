@@ -40,6 +40,25 @@
   {% endif %}
 </section>
 
+<section aria-labelledby="titol-grafics">
+  <h2 id="titol-grafics">Gràfics</h2>
+  <p id="error-grafics" class="error-camp" hidden>No s'han pogut carregar els gràfics.</p>
+  <div id="grafics" class="grafics" data-url="{{ url_for('dashboard.dades_grafics', mes=mes) }}">
+    <article class="targeta">
+      <h3>Despesa per categoria</h3>
+      {% if per_categoria %}
+      <div class="grafic"><canvas id="grafic-categories" role="img" aria-label="Gràfic circular de la despesa del mes per categoria"></canvas></div>
+      {% else %}
+      <p>Encara no hi ha despeses aquest mes</p>
+      {% endif %}
+    </article>
+    <article class="targeta">
+      <h3>Evolució dels últims 6 mesos</h3>
+      <div class="grafic"><canvas id="grafic-evolucio" role="img" aria-label="Gràfic de barres dels ingressos i les despeses dels últims 6 mesos"></canvas></div>
+    </article>
+  </div>
+</section>
+
 <div class="columnes">
   <section aria-labelledby="titol-nou">
     <h2 id="titol-nou">Nou moviment</h2>
@@ -60,4 +79,9 @@
     {% endif %}
   </section>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous" defer></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
 {% endblock %}
