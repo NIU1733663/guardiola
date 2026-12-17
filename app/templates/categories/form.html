@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titol %}{{ titol }} · Guardiola{% endblock %}
+{% block contingut %}
+<h1>{{ titol }}</h1>
+
+<form method="post" class="formulari" novalidate>
+  <div class="camp">
+    <label for="nom">Nom</label>
+    <input id="nom" name="nom" type="text" maxlength="30" required value="{{ valors['nom'] }}">
+    {% if errors.get('nom') %}<p class="error-camp">{{ errors['nom'] }}</p>{% endif %}
+  </div>
+
+  <div class="camp">
+    <label for="tipus">Tipus</label>
+    <select id="tipus" name="tipus" required>
+      <option value="ingres" {% if valors['tipus'] == 'ingres' %}selected{% endif %}>Ingrés</option>
+      <option value="despesa" {% if valors['tipus'] == 'despesa' %}selected{% endif %}>Despesa</option>
+    </select>
+    {% if errors.get('tipus') %}<p class="error-camp">{{ errors['tipus'] }}</p>{% endif %}
+  </div>
+
+  <div class="accions-formulari">
+    <button type="submit">Desar</button>
+    <a href="{{ url_for('categories.index') }}">Cancel·lar</a>
+  </div>
+</form>
+{% endblock %}

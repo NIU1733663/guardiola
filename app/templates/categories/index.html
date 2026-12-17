@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% block titol %}Categories · Guardiola{% endblock %}
 {% block contingut %}
-<h1>Categories</h1>
+<div class="capcalera-pagina">
+  <h1>Categories</h1>
+  <p><a class="boto" href="{{ url_for('categories.nova') }}">Nova categoria</a></p>
+</div>
 
 <section aria-labelledby="titol-ingressos">
   <h2 id="titol-ingressos">Ingressos</h2>
-  <ul>
+  <ul class="llista-categories">
     {% for categoria in ingressos %}
       <li>{{ categoria["nom"] }}</li>
     {% else %}
@@ -16,7 +19,7 @@
 
 <section aria-labelledby="titol-despeses">
   <h2 id="titol-despeses">Despeses</h2>
-  <ul>
+  <ul class="llista-categories">
     {% for categoria in despeses %}
       <li>{{ categoria["nom"] }}</li>
     {% else %}

@@ -1,10 +1,27 @@
 import sqlite3
 
-from flask import Blueprint, render_template
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from app.db import get_db
 
 bp = Blueprint("categories", __name__, url_prefix="/categories")
+
+PALETA_COLORS = {
+    "ingres": ["#2E7D32", "#388E3C", "#43A047", "#66BB6A", "#1B5E20", "#81C784", "#A5D6A7", "#4CAF50"],
+    "despesa": ["#D32F2F", "#E53935", "#F44336", "#EF5350", "#C62828", "#B71C1C", "#E57373", "#FF7043"],
+}
+
+
+def _normalitza_nom(nom):
+    return " ".join(nom.strip().split())
+
+
+def _color_per_categoria(db, tipus):
+    paleta = PALETA_COLORS.get(tipus, PALETA_COLORS["despesa"])
+    total = db.execute(
+        "SELECT COUNT(*) FROM categoria WHERE tipus = ?", (tipus,)
+    ).fetchone()[0]
+    return paleta[total % len(paleta)]
 
 
 @bp.get("")
@@ -20,4 +37,59 @@ def index():
     despeses = [c for c in categories if c["tipus"] == "despesa"]
     return render_template(
         "categories/index.html", ingressos=ingressos, despeses=despeses
+    )
+
+
+@bp.route("/nova", methods=["GET", "POST"])
+def nova():
+    valors = {"nom": "", "tipus": "despesa"}
+    errors = {}
+
+    if request.method == "POST":
+        valors["nom"] = request.form.get("nom", "")
+        valors["tipus"] = request.form.get("tipus", "")
+        nom = _normalitza_nom(valors["nom"])
+        tipus = valors["tipus"]
+
+        if not nom:
+            errors["nom"] = "El nom és obligatori"
+        elif len(nom) > 30:
+            errors["nom"] = "El nom ha de tenir com a màxim 30 caràcters"
+
+        if tipus not in ("ingres", "despesa"):
+            errors["tipus"] = "El tipus no és vàlid"
+
+        if not errors:
+            db = get_db()
+            duplicada = db.execute(
+                "SELECT id FROM categoria WHERE nom = ? COLLATE NOCASE AND tipus = ?",
+                (nom, tipus),
+            ).fetchone()
+            if duplicada:
+                errors["nom"] = "Ja existeix una categoria amb aquest nom"
+            else:
+                color = _color_per_categoria(db, tipus)
+                db.execute(
+                    "INSERT INTO categoria (nom, tipus, color) VALUES (?, ?, ?)",
+                    (nom, tipus, color),
+                )
+                db.commit()
+                flash("Categoria creada.", "ok")
+                return redirect(url_for("categories.index"))
+
+        valors["nom"] = request.form.get("nom", "")
+        return render_template(
+            "categories/form.html",
+            valors=valors,
+            errors=errors,
+            titol="Nova categoria",
+            accio=url_for("categories.nova"),
+        ), 400
+
+    return render_template(
+        "categories/form.html",
+        valors=valors,
+        errors={},
+        titol="Nova categoria",
+        accio=url_for("categories.nova"),
     )
