@@ -3,6 +3,7 @@ from datetime import date
 import pytest
 
 from app.blueprints import objectius
+from app.consultes import resum_mes
 from app.db import get_db, init_db
 
 
@@ -176,3 +177,32 @@ def test_rf22_assolit_amb_l_import_exacte_i_no_abans(client):
     assert "Assolit" not in cos
 
     assert "Assolit" in _text(_aportar(client, "0,01", follow_redirects=True))
+
+
+def test_rf23_les_aportacions_no_modifiquen_el_saldo(client, app):
+    with app.app_context():
+        db = get_db()
+        db.execute(
+            "INSERT INTO moviment (tipus, import_centims, data, categoria_id) "
+            "SELECT tipus, 64000, '2026-12-01', id FROM categoria WHERE nom = 'Feina'"
+        )
+        db.execute(
+            "INSERT INTO moviment (tipus, import_centims, data, categoria_id) "
+            "SELECT tipus, 41235, '2026-12-10', id FROM categoria WHERE nom = 'Oci'"
+        )
+        db.commit()
+        abans = resum_mes(db, "2026-12")
+    assert abans["saldo"] == 22765
+    _crear_objectiu(client)
+
+    assert _aportar(client, "50,00").status_code == 302
+
+    with app.app_context():
+        assert resum_mes(get_db(), "2026-12") == abans
+    assert "227,65 €" in _text(client.get("/dashboard?mes=2026-12"))
+    assert _files_de_moviments(app) == 2
+
+
+def _files_de_moviments(app):
+    with app.app_context():
+        return get_db().execute("SELECT COUNT(*) FROM moviment").fetchone()[0]
