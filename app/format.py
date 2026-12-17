@@ -56,6 +56,14 @@ def _converter_data(text, format_entrada, format_sortida):
     return data.strftime(format_sortida)
 
 
+def es_mes_valid(text):
+    try:
+        mes = datetime.strptime(text, "%Y-%m")
+    except (TypeError, ValueError):
+        return False
+    return f"{mes.year:04d}-{mes.month:02d}" == text
+
+
 def data_a_iso(data):
     return _converter_data(data, "%d/%m/%Y", "%Y-%m-%d")
 

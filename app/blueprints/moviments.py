@@ -1,10 +1,9 @@
-import sqlite3
 from datetime import date
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from app.db import get_db
-from app.format import data_a_iso, iso_a_data, text_a_centims
+from app.format import data_a_iso, es_mes_valid, iso_a_data, text_a_centims
 
 bp = Blueprint("moviments", __name__, url_prefix="/moviments")
 
@@ -19,23 +18,53 @@ def _categories_agrupades(db):
     }
 
 
-@bp.get("")
-def index():
-    db = get_db()
-    try:
-        files = db.execute(
-            "SELECT m.tipus, m.data, m.descripcio, "
-            "CASE WHEN m.tipus = 'despesa' THEN -m.import_centims "
-            "ELSE m.import_centims END AS import_centims, "
-            "c.nom AS categoria_nom "
-            "FROM moviment m JOIN categoria c ON c.id = m.categoria_id "
-            "ORDER BY m.data DESC, m.id DESC"
-        ).fetchall()
-    except sqlite3.OperationalError:
-        files = []
+def _enter_o_none(text):
+    """Converteix un identificador de la URL; None si no és un id possible."""
+    if text.isascii() and text.isdigit() and len(text) <= 18:
+        return int(text)
+    return None
 
-    moviments = [
+
+def _filtres_de_la_url():
+    mes = request.args.get("mes", "").strip()
+    if mes and not es_mes_valid(mes):
+        flash("Mes no vàlid", "error")
+        mes = ""
+    return {
+        "mes": mes,
+        "categoria": _enter_o_none(request.args.get("categoria", "").strip()),
+    }
+
+
+def _condicions(filtres):
+    """Retorna el WHERE (només fragments fixos) i els seus paràmetres."""
+    condicions = []
+    parametres = []
+    if filtres["mes"]:
+        condicions.append("m.data BETWEEN ? AND ?")
+        parametres += [f"{filtres['mes']}-01", f"{filtres['mes']}-31"]
+    if filtres["categoria"] is not None:
+        condicions.append("m.categoria_id = ?")
+        parametres.append(filtres["categoria"])
+    where = "WHERE " + " AND ".join(condicions) + " " if condicions else ""
+    return where, parametres
+
+
+def _cerca_moviments(db, filtres):
+    where, parametres = _condicions(filtres)
+    files = db.execute(
+        "SELECT m.id, m.tipus, m.data, m.descripcio, "
+        "CASE WHEN m.tipus = 'despesa' THEN -m.import_centims "
+        "ELSE m.import_centims END AS import_centims, "
+        "c.nom AS categoria_nom "
+        "FROM moviment m JOIN categoria c ON c.id = m.categoria_id "
+        + where
+        + "ORDER BY m.data DESC, m.id DESC",
+        parametres,
+    ).fetchall()
+    return [
         {
+            "id": row["id"],
             "data": iso_a_data(row["data"]),
             "tipus": row["tipus"],
             "categoria": row["categoria_nom"],
@@ -44,7 +73,18 @@ def index():
         }
         for row in files
     ]
-    return render_template("moviments/index.html", moviments=moviments)
+
+
+@bp.get("")
+def index():
+    db = get_db()
+    filtres = _filtres_de_la_url()
+    return render_template(
+        "moviments/index.html",
+        moviments=_cerca_moviments(db, filtres),
+        categories=_categories_agrupades(db),
+        filtres=filtres,
+    )
 
 
 @bp.route("/nou", methods=["GET", "POST"])

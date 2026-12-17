@@ -6,6 +6,30 @@
   <a class="boto" href="{{ url_for('moviments.nou') }}">Nou moviment</a>
 </div>
 
+<form method="get" action="{{ url_for('moviments.index') }}" class="filtres">
+  <div class="camp">
+    <label for="mes">Mes</label>
+    <input id="mes" name="mes" type="month" placeholder="AAAA-MM" value="{{ filtres.mes }}">
+  </div>
+  <div class="camp">
+    <label for="categoria">Categoria</label>
+    <select id="categoria" name="categoria">
+      <option value="">Totes</option>
+      {% for tipus, etiqueta in [('ingres', 'Ingressos'), ('despesa', 'Despeses')] %}
+      <optgroup label="{{ etiqueta }}">
+        {% for categoria in categories[tipus] %}
+        <option value="{{ categoria['id'] }}" {% if filtres.categoria == categoria['id'] %}selected{% endif %}>{{ categoria['nom'] }}</option>
+        {% endfor %}
+      </optgroup>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="accions-formulari">
+    <button type="submit">Filtrar</button>
+    <a href="{{ url_for('moviments.index') }}">Treure filtres</a>
+  </div>
+</form>
+
 {% if moviments %}
 <table class="taula-moviments">
   <thead>
@@ -24,6 +48,6 @@
   </tbody>
 </table>
 {% else %}
-<p>Encara no hi ha moviments.</p>
+<p>No hi ha moviments per mostrar.</p>
 {% endif %}
 {% endblock %}

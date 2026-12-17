@@ -215,3 +215,57 @@ def test_rf10_ingres_en_verd_amb_mes_i_despesa_en_vermell_amb_menos(client, app)
     css = (Path(app.root_path) / "static" / "css" / "style.css").read_text()
     assert ".import-ingres { color: var(--ok); }" in css
     assert ".import-despesa { color: var(--error); }" in css
+
+
+def _id_categoria(db, nom):
+    return db.execute(
+        "SELECT id FROM categoria WHERE nom = ?", (nom,)
+    ).fetchone()["id"]
+
+
+def _files_del_llistat(resposta):
+    assert resposta.status_code == 200
+    return resposta.get_data(as_text=True).count('class="import import-')
+
+
+def _preparar_moviments_per_filtrar(app):
+    with app.app_context():
+        init_db()
+        db = get_db()
+        transport = _id_categoria(db, "Transport")
+        oci = _id_categoria(db, "Oci")
+        _insertar_moviment(db, transport, "despesa", "2026-12-01", "Bus")
+        _insertar_moviment(db, transport, "despesa", "2026-12-31", "Tren")
+        for dia in ("02", "03", "04"):
+            _insertar_moviment(db, oci, "despesa", f"2026-12-{dia}", "Cinema")
+        _insertar_moviment(db, transport, "despesa", "2026-11-30", "Metro")
+        db.commit()
+    return transport
+
+
+def test_rf11_filtrar_per_mes_i_categoria(client, app):
+    transport = _preparar_moviments_per_filtrar(app)
+
+    resposta = client.get(f"/moviments?mes=2026-12&categoria={transport}")
+
+    assert _files_del_llistat(resposta) == 2
+    cos = resposta.get_data(as_text=True)
+    assert 'value="2026-12"' in cos
+    assert f'<option value="{transport}" selected>' in cos
+
+
+def test_rf11_filtrar_nomes_per_mes_o_nomes_per_categoria(client, app):
+    transport = _preparar_moviments_per_filtrar(app)
+
+    assert _files_del_llistat(client.get("/moviments?mes=2026-12")) == 5
+    assert _files_del_llistat(client.get(f"/moviments?categoria={transport}")) == 3
+    assert _files_del_llistat(client.get("/moviments?mes=&categoria=")) == 6
+
+
+def test_rf11_mes_invalid_s_ignora_amb_avis(client, app):
+    _preparar_moviments_per_filtrar(app)
+
+    resposta = client.get("/moviments?mes=2026-13")
+
+    assert _files_del_llistat(resposta) == 6
+    assert "Mes no vàlid" in resposta.get_data(as_text=True)
