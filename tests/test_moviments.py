@@ -269,3 +269,33 @@ def test_rf11_mes_invalid_s_ignora_amb_avis(client, app):
 
     assert _files_del_llistat(resposta) == 6
     assert "Mes no vàlid" in resposta.get_data(as_text=True)
+
+
+def test_rf12_cercar_per_descripcio_sense_distingir_majuscules(client, app):
+    with app.app_context():
+        init_db()
+        db = get_db()
+        transport = _id_categoria(db, "Transport")
+        _insertar_moviment(db, transport, "despesa", "2026-12-02", "Abonament T-Jove")
+        _insertar_moviment(db, transport, "despesa", "2026-12-03", "CAFÈ 100%")
+        _insertar_moviment(db, transport, "despesa", "2026-12-04", None)
+        db.commit()
+
+    resposta = client.get("/moviments?q=t-jove")
+    assert _files_del_llistat(resposta) == 1
+    assert "Abonament T-Jove" in resposta.get_data(as_text=True)
+
+    assert _files_del_llistat(client.get("/moviments?q=cafè")) == 1
+    assert _files_del_llistat(client.get("/moviments", query_string={"q": "%"})) == 1
+    assert _files_del_llistat(client.get("/moviments?q=inexistent")) == 0
+
+
+def test_rf12_cerca_combinable_amb_els_filtres(client, app):
+    transport = _preparar_moviments_per_filtrar(app)
+
+    url = f"/moviments?mes=2026-12&categoria={transport}&q=TREN"
+    resposta = client.get(url)
+
+    assert _files_del_llistat(resposta) == 1
+    assert 'value="TREN"' in resposta.get_data(as_text=True)
+    assert _files_del_llistat(client.get("/moviments?mes=2026-11&q=tren")) == 0

@@ -24,6 +24,10 @@
       {% endfor %}
     </select>
   </div>
+  <div class="camp">
+    <label for="q">Descripció</label>
+    <input id="q" name="q" type="search" value="{{ filtres.q }}">
+  </div>
   <div class="accions-formulari">
     <button type="submit">Filtrar</button>
     <a href="{{ url_for('moviments.index') }}">Treure filtres</a>

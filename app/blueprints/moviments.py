@@ -33,6 +33,7 @@ def _filtres_de_la_url():
     return {
         "mes": mes,
         "categoria": _enter_o_none(request.args.get("categoria", "").strip()),
+        "q": request.args.get("q", "").strip(),
     }
 
 
@@ -46,6 +47,9 @@ def _condicions(filtres):
     if filtres["categoria"] is not None:
         condicions.append("m.categoria_id = ?")
         parametres.append(filtres["categoria"])
+    if filtres["q"]:
+        condicions.append("instr(casefold(m.descripcio), casefold(?)) > 0")
+        parametres.append(filtres["q"])
     where = "WHERE " + " AND ".join(condicions) + " " if condicions else ""
     return where, parametres
 
