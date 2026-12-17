@@ -299,3 +299,49 @@ def test_rf12_cerca_combinable_amb_els_filtres(client, app):
     assert _files_del_llistat(resposta) == 1
     assert 'value="TREN"' in resposta.get_data(as_text=True)
     assert _files_del_llistat(client.get("/moviments?mes=2026-11&q=tren")) == 0
+
+
+def _preparar_25_moviments(app):
+    with app.app_context():
+        init_db()
+        db = get_db()
+        transport = _id_categoria(db, "Transport")
+        for dia in range(1, 26):
+            _insertar_moviment(
+                db, transport, "despesa", f"2026-12-{dia:02d}", f"Bus {dia}"
+            )
+        db.commit()
+
+
+def test_rf13_paginacio_del_llistat(client, app):
+    _preparar_25_moviments(app)
+
+    primera = client.get("/moviments?pagina=1")
+    assert _files_del_llistat(primera) == 20
+    assert "Següent" in primera.get_data(as_text=True)
+    assert "Anterior" not in primera.get_data(as_text=True)
+
+    segona = client.get("/moviments?pagina=2")
+    assert _files_del_llistat(segona) == 5
+    assert "Anterior" in segona.get_data(as_text=True)
+    assert "Següent" not in segona.get_data(as_text=True)
+
+
+def test_rf13_els_enllacos_conserven_els_filtres(client, app):
+    _preparar_25_moviments(app)
+
+    cos = client.get("/moviments?mes=2026-12&q=bus").get_data(as_text=True)
+
+    enllac = cos.split('rel="next" href="')[1].split('"')[0].replace("&amp;", "&")
+    assert "mes=2026-12" in enllac
+    assert "q=bus" in enllac
+    assert _files_del_llistat(client.get(enllac)) == 5
+
+
+@pytest.mark.parametrize(
+    "pagina,esperats", [("0", 20), ("abc", 20), ("-1", 20), ("99", 5)]
+)
+def test_rf13_pagina_fora_de_rang(client, app, pagina, esperats):
+    _preparar_25_moviments(app)
+
+    assert _files_del_llistat(client.get(f"/moviments?pagina={pagina}")) == esperats

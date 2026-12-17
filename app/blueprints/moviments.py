@@ -7,6 +7,8 @@ from app.format import data_a_iso, es_mes_valid, iso_a_data, text_a_centims
 
 bp = Blueprint("moviments", __name__, url_prefix="/moviments")
 
+MOVIMENTS_PER_PAGINA = 20
+
 
 def _categories_agrupades(db):
     categories = db.execute(
@@ -54,8 +56,17 @@ def _condicions(filtres):
     return where, parametres
 
 
-def _cerca_moviments(db, filtres):
+def _total_pagines(db, filtres):
     where, parametres = _condicions(filtres)
+    total = db.execute(
+        "SELECT COUNT(*) FROM moviment m " + where, parametres
+    ).fetchone()[0]
+    return max(1, -(-total // MOVIMENTS_PER_PAGINA))
+
+
+def _cerca_moviments(db, filtres, pagina):
+    where, parametres = _condicions(filtres)
+    desplacament = (pagina - 1) * MOVIMENTS_PER_PAGINA
     files = db.execute(
         "SELECT m.id, m.tipus, m.data, m.descripcio, "
         "CASE WHEN m.tipus = 'despesa' THEN -m.import_centims "
@@ -63,8 +74,8 @@ def _cerca_moviments(db, filtres):
         "c.nom AS categoria_nom "
         "FROM moviment m JOIN categoria c ON c.id = m.categoria_id "
         + where
-        + "ORDER BY m.data DESC, m.id DESC",
-        parametres,
+        + "ORDER BY m.data DESC, m.id DESC LIMIT ? OFFSET ?",
+        parametres + [MOVIMENTS_PER_PAGINA, desplacament],
     ).fetchall()
     return [
         {
@@ -83,11 +94,17 @@ def _cerca_moviments(db, filtres):
 def index():
     db = get_db()
     filtres = _filtres_de_la_url()
+    total_pagines = _total_pagines(db, filtres)
+    pagina = _enter_o_none(request.args.get("pagina", "")) or 1
+    pagina = min(pagina, total_pagines)
     return render_template(
         "moviments/index.html",
-        moviments=_cerca_moviments(db, filtres),
+        moviments=_cerca_moviments(db, filtres, pagina),
         categories=_categories_agrupades(db),
         filtres=filtres,
+        filtres_url={clau: valor for clau, valor in filtres.items() if valor},
+        pagina=pagina,
+        total_pagines=total_pagines,
     )
 
 

@@ -51,6 +51,13 @@
     {% endfor %}
   </tbody>
 </table>
+{% if total_pagines > 1 %}
+<nav class="paginacio" aria-label="Paginació">
+  {% if pagina > 1 %}<a rel="prev" href="{{ url_for('moviments.index', pagina=pagina - 1, **filtres_url) }}">Anterior</a>{% endif %}
+  <span>Pàgina {{ pagina }} de {{ total_pagines }}</span>
+  {% if pagina < total_pagines %}<a rel="next" href="{{ url_for('moviments.index', pagina=pagina + 1, **filtres_url) }}">Següent</a>{% endif %}
+</nav>
+{% endif %}
 {% else %}
 <p>No hi ha moviments per mostrar.</p>
 {% endif %}
