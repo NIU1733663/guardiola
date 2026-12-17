@@ -65,7 +65,7 @@ Llegenda: `RF` = requisit funcional · `RNF` = requisit no funcional · `dep.` =
 
 **Esquema**
 
-- [ ] **T23** · Ampliar `schema.sql` amb les taules `pressupost`, `objectiu_estalvi` i `aportacio`, amb les restriccions de la secció 3.1 (`CREATE TABLE IF NOT EXISTS`, per no perdre les dades de l'Increment 1). Afegir Pressupostos i Objectius al menú. Test: inserir un pressupost duplicat per a la mateixa categoria i mes llança `IntegrityError`. *(RNF-01 · dep. T22)*
+- [x] **T23** · Ampliar `schema.sql` amb les taules `pressupost`, `objectiu_estalvi` i `aportacio`, amb les restriccions de la secció 3.1 (`CREATE TABLE IF NOT EXISTS`, per no perdre les dades de l'Increment 1). Afegir Pressupostos i Objectius al menú. Test: inserir un pressupost duplicat per a la mateixa categoria i mes llança `IntegrityError`. *(RNF-01 · dep. T22)*
 
 **Pressupostos**
 

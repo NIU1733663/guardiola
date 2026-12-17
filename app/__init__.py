@@ -4,7 +4,7 @@ from flask import Flask, redirect
 from werkzeug.exceptions import NotFound
 
 from app import db
-from app.blueprints import categories, dashboard, moviments
+from app.blueprints import categories, dashboard, moviments, objectius, pressupostos
 from app.format import centims_a_text
 
 
@@ -27,6 +27,8 @@ def create_app(test_config=None):
     app.register_blueprint(categories.bp)
     app.register_blueprint(dashboard.bp)
     app.register_blueprint(moviments.bp)
+    app.register_blueprint(pressupostos.bp)
+    app.register_blueprint(objectius.bp)
 
     @app.errorhandler(OverflowError)
     def identificador_fora_de_rang(error):
