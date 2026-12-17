@@ -37,7 +37,7 @@
 {% if moviments %}
 <table class="taula-moviments">
   <thead>
-    <tr><th>Data</th><th>Tipus</th><th>Categoria</th><th>Descripció</th><th>Import</th></tr>
+    <tr><th>Data</th><th>Tipus</th><th>Categoria</th><th>Descripció</th><th>Import</th><th>Accions</th></tr>
   </thead>
   <tbody>
     {% for moviment in moviments %}
@@ -47,6 +47,9 @@
       <td>{{ moviment.categoria }}</td>
       <td>{{ moviment.descripcio }}</td>
       <td class="import import-{{ moviment.tipus }}">{{ '+' if moviment.tipus == 'ingres' else '' }}{{ moviment.import_centims|euros }}</td>
+      <td class="accions">
+        <a href="{{ url_for('moviments.editar', moviment_id=moviment.id) }}">Editar</a>
+      </td>
     </tr>
     {% endfor %}
   </tbody>

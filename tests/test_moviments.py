@@ -345,3 +345,96 @@ def test_rf13_pagina_fora_de_rang(client, app, pagina, esperats):
     _preparar_25_moviments(app)
 
     assert _files_del_llistat(client.get(f"/moviments?pagina={pagina}")) == esperats
+
+
+def _crear_sopar(app):
+    """Crea la despesa "Sopar amb amics" de 24,80 € i retorna (id, categoria)."""
+    with app.app_context():
+        init_db()
+        db = get_db()
+        oci = _id_categoria(db, "Oci")
+        _insertar_moviment(
+            db, oci, "despesa", "2026-12-05", "Sopar amb amics", 2480
+        )
+        db.commit()
+        return db.execute("SELECT id FROM moviment").fetchone()["id"], oci
+
+
+def _formulari_sopar(categoria_id, **canvis):
+    return {
+        "tipus": "despesa",
+        "import": "24,80",
+        "data": "05/12/2026",
+        "categoria": str(categoria_id),
+        "descripcio": "Sopar amb amics",
+        **canvis,
+    }
+
+
+def test_rf08_modificar_l_import_d_un_moviment(client, app):
+    moviment_id, oci = _crear_sopar(app)
+
+    formulari = client.get(f"/moviments/{moviment_id}/editar")
+    assert formulari.status_code == 200
+    cos = formulari.get_data(as_text=True)
+    assert 'value="24,80"' in cos
+    assert 'value="05/12/2026"' in cos
+    assert f'<option value="{oci}" selected>' in cos
+
+    resposta = client.post(
+        f"/moviments/{moviment_id}/editar",
+        data=_formulari_sopar(oci, **{"import": "20,00"}),
+        follow_redirects=True,
+    )
+
+    assert _files_del_llistat(resposta) == 1
+    cos = resposta.get_data(as_text=True)
+    assert "Sopar amb amics" in cos
+    assert "-20,00 €" in cos
+
+
+def test_rf08_modificar_tots_els_camps(client, app):
+    moviment_id, _ = _crear_sopar(app)
+    with app.app_context():
+        feina = _id_categoria(get_db(), "Feina")
+
+    client.post(
+        f"/moviments/{moviment_id}/editar",
+        data={
+            "tipus": "ingres",
+            "import": "1.200,00",
+            "data": "01/11/2026",
+            "categoria": str(feina),
+            "descripcio": "",
+        },
+    )
+
+    with app.app_context():
+        moviment = get_db().execute(
+            "SELECT tipus, import_centims, data, categoria_id, descripcio "
+            "FROM moviment WHERE id = ?",
+            (moviment_id,),
+        ).fetchone()
+    assert tuple(moviment) == ("ingres", 120000, "2026-11-01", feina, None)
+
+
+def test_rf08_la_modificacio_tambe_es_valida(client, app):
+    moviment_id, oci = _crear_sopar(app)
+
+    resposta = client.post(
+        f"/moviments/{moviment_id}/editar",
+        data=_formulari_sopar(oci, **{"import": "0"}),
+    )
+
+    assert resposta.status_code == 400
+    cos = resposta.get_data(as_text=True).replace("&#39;", "'")
+    assert "L'import ha de ser més gran que 0" in cos
+    assert "-24,80 €" in client.get("/moviments").get_data(as_text=True)
+
+
+def test_rf08_editar_moviment_inexistent_retorna_404(client, app):
+    _, oci = _crear_sopar(app)
+
+    assert client.get("/moviments/9999/editar").status_code == 404
+    resposta = client.post("/moviments/9999/editar", data=_formulari_sopar(oci))
+    assert resposta.status_code == 404

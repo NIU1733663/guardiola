@@ -1,9 +1,15 @@
 from datetime import date
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from app.db import get_db
-from app.format import data_a_iso, es_mes_valid, iso_a_data, text_a_centims
+from app.format import (
+    centims_a_text,
+    data_a_iso,
+    es_mes_valid,
+    iso_a_data,
+    text_a_centims,
+)
 
 bp = Blueprint("moviments", __name__, url_prefix="/moviments")
 
@@ -108,98 +114,129 @@ def index():
     )
 
 
+def _valors_del_formulari():
+    return {
+        "tipus": request.form.get("tipus", "despesa"),
+        "import": request.form.get("import", ""),
+        "data": request.form.get("data", ""),
+        "categoria": request.form.get("categoria", ""),
+        "descripcio": request.form.get("descripcio", "").strip(),
+    }
+
+
+def _error_de_categoria(db, categoria_id, tipus):
+    categoria = db.execute(
+        "SELECT tipus FROM categoria WHERE id = ?", (categoria_id,)
+    ).fetchone()
+    if categoria is None:
+        return "La categoria no existeix"
+    if categoria["tipus"] != tipus:
+        return "El tipus no coincideix amb la categoria"
+    return None
+
+
+def _valida_moviment(db, valors):
+    """Valida el formulari (RF-07). Retorna les dades a desar i els errors."""
+    dades = {"tipus": valors["tipus"], "descripcio": valors["descripcio"] or None}
+    errors = {}
+
+    try:
+        dades["import_centims"] = text_a_centims(valors["import"])
+    except ValueError as error:
+        errors["import"] = str(error)
+
+    try:
+        dades["data"] = data_a_iso(valors["data"])
+    except ValueError as error:
+        errors["data"] = str(error)
+
+    dades["categoria_id"] = _enter_o_none(valors["categoria"])
+    error_categoria = _error_de_categoria(db, dades["categoria_id"], valors["tipus"])
+    if error_categoria:
+        errors["categoria"] = error_categoria
+
+    if len(valors["descripcio"]) > 100:
+        errors["descripcio"] = "La descripció no pot superar 100 caràcters"
+
+    return dades, errors
+
+
+def _mostra_formulari(db, titol, valors, errors=None):
+    html = render_template(
+        "moviments/form.html",
+        titol=titol,
+        valors=valors,
+        errors=errors or {},
+        categories=_categories_agrupades(db),
+    )
+    return html, 400 if errors else 200
+
+
+def _obte_moviment_o_404(db, moviment_id):
+    moviment = db.execute(
+        "SELECT id, tipus, import_centims, data, categoria_id, descripcio "
+        "FROM moviment WHERE id = ?",
+        (moviment_id,),
+    ).fetchone()
+    if moviment is None:
+        abort(404)
+    return moviment
+
+
 @bp.route("/nou", methods=["GET", "POST"])
 def nou():
     db = get_db()
-    categories = _categories_agrupades(db)
-
-    if request.method == "POST":
-        tipus = request.form.get("tipus", "despesa")
-        import_text = request.form.get("import", "")
-        data_text = request.form.get("data", "")
-        categoria_id_text = request.form.get("categoria", "")
-        descripcio = request.form.get("descripcio", "").strip()
-
+    if request.method == "GET":
         valors = {
-            "tipus": tipus,
-            "import": import_text,
-            "data": data_text,
-            "categoria": categoria_id_text,
-            "descripcio": descripcio,
+            "tipus": "despesa",
+            "import": "",
+            "data": date.today().strftime("%d/%m/%Y"),
+            "categoria": "",
+            "descripcio": "",
         }
-        errors = {}
+        return _mostra_formulari(db, "Nou moviment", valors)
 
-        # Import
-        try:
-            import_centims = text_a_centims(import_text)
-        except ValueError as e:
-            errors["import"] = str(e)
+    valors = _valors_del_formulari()
+    dades, errors = _valida_moviment(db, valors)
+    if errors:
+        return _mostra_formulari(db, "Nou moviment", valors, errors)
 
-        # Data
-        data_iso = None
-        try:
-            data_iso = data_a_iso(data_text)
-        except ValueError:
-            errors["data"] = "La data no és vàlida"
-
-        # Categoria
-        categoria = None
-        if categoria_id_text == "":
-            errors["categoria"] = "La categoria no existeix"
-        else:
-            try:
-                categoria_id = int(categoria_id_text)
-                categoria_row = db.execute(
-                    "SELECT id, nom, tipus FROM categoria WHERE id = ?",
-                    (categoria_id,),
-                ).fetchone()
-            except (ValueError, OverflowError):
-                categoria_row = None
-            if categoria_row is None:
-                errors["categoria"] = "La categoria no existeix"
-            else:
-                categoria = categoria_row
-                if categoria["tipus"] != tipus:
-                    errors["categoria"] = "El tipus no coincideix amb la categoria"
-
-        if descripcio and len(descripcio) > 100:
-            errors["descripcio"] = "La descripció no pot superar 100 caràcters"
-
-        if errors:
-            return (
-                render_template(
-                    "moviments/form.html",
-                    valors=valors,
-                    errors=errors,
-                    categories=categories,
-                    titol="Nou moviment",
-                    accio=url_for("moviments.nou"),
-                ),
-                400,
-            )
-
-        db.execute(
-            "INSERT INTO moviment "
-            "(tipus, import_centims, data, categoria_id, descripcio) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (tipus, import_centims, data_iso, categoria["id"], descripcio or None),
-        )
-        db.commit()
-        flash("Moviment creat.", "ok")
-        return redirect(url_for("moviments.index"))
-
-    valors = {
-        "tipus": "despesa",
-        "import": "",
-        "data": date.today().strftime("%d/%m/%Y"),
-        "categoria": "",
-        "descripcio": "",
-    }
-    return render_template(
-        "moviments/form.html",
-        valors=valors,
-        errors={},
-        categories=categories,
-        titol="Nou moviment",
-        accio=url_for("moviments.nou"),
+    db.execute(
+        "INSERT INTO moviment "
+        "(tipus, import_centims, data, categoria_id, descripcio) "
+        "VALUES (:tipus, :import_centims, :data, :categoria_id, :descripcio)",
+        dades,
     )
+    db.commit()
+    flash("Moviment creat.", "ok")
+    return redirect(url_for("moviments.index"))
+
+
+@bp.route("/<int:moviment_id>/editar", methods=["GET", "POST"])
+def editar(moviment_id):
+    db = get_db()
+    moviment = _obte_moviment_o_404(db, moviment_id)
+    if request.method == "GET":
+        valors = {
+            "tipus": moviment["tipus"],
+            "import": centims_a_text(moviment["import_centims"]).removesuffix(" €"),
+            "data": iso_a_data(moviment["data"]),
+            "categoria": moviment["categoria_id"],
+            "descripcio": moviment["descripcio"] or "",
+        }
+        return _mostra_formulari(db, "Editar moviment", valors)
+
+    valors = _valors_del_formulari()
+    dades, errors = _valida_moviment(db, valors)
+    if errors:
+        return _mostra_formulari(db, "Editar moviment", valors, errors)
+
+    db.execute(
+        "UPDATE moviment SET tipus = :tipus, import_centims = :import_centims, "
+        "data = :data, categoria_id = :categoria_id, descripcio = :descripcio "
+        "WHERE id = :id",
+        {**dades, "id": moviment_id},
+    )
+    db.commit()
+    flash("Moviment actualitzat.", "ok")
+    return redirect(url_for("moviments.index"))

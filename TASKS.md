@@ -44,7 +44,7 @@ Llegenda: `RF` = requisit funcional · `RNF` = requisit no funcional · `dep.` =
 - [x] **T14** · Filtres del llistat per mes (`mes=AAAA-MM`) i per categoria (`categoria=<id>`), combinables i conservats a la URL. Test: escenari "Filtrar per mes i categoria". *(RF-11 · dep. T13)*
 - [x] **T15** · Cerca per descripció (`q=<text>`) sense distingir majúscules, combinable amb els filtres de T14. Test: escenari "Cercar per descripció sense distingir majúscules". *(RF-12 · dep. T14)*
 - [x] **T16** · Paginació del llistat a 20 moviments per pàgina (`pagina=N`) amb enllaços Anterior/Següent que conserven els filtres. Test: escenari "Paginació del llistat". *(RF-13 · dep. T15)*
-- [ ] **T17** · Editar un moviment (`GET/POST /moviments/<id>/editar`) reutilitzant el formulari i les validacions de T12. Retorna 404 si el moviment no existeix. Tests: escenaris "Modificar l'import d'un moviment" i "La modificació també es valida". *(RF-08 · dep. T12, T13)*
+- [x] **T17** · Editar un moviment (`GET/POST /moviments/<id>/editar`) reutilitzant el formulari i les validacions de T12. Retorna 404 si el moviment no existeix. Tests: escenaris "Modificar l'import d'un moviment" i "La modificació també es valida". *(RF-08 · dep. T12, T13)*
 - [ ] **T18** · Esborrar un moviment (`POST /moviments/<id>/esborrar`) amb confirmació prèvia (`confirm()` de JavaScript vanilla). Test: escenari "Esborrar un moviment amb confirmació". *(RF-09 · dep. T13)*
 
 **Resum mensual i dashboard**
