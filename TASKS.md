@@ -91,7 +91,7 @@ Llegenda: `RF` = requisit funcional · `RNF` = requisit no funcional · `dep.` =
 
 **Tancament de l'Increment 2**
 
-- [ ] **T34** · Comprovar el rendiment: test que insereix 5.000 moviments i verifica que `GET /dashboard` respon en menys de 500 ms. *(RNF-08 · dep. T26, T32)*
+- [x] **T34** · Comprovar el rendiment: test que insereix 5.000 moviments i verifica que `GET /dashboard` respon en menys de 500 ms. *(RNF-08 · dep. T26, T32)*
 - [ ] **T35** · Tancar l'increment: `pytest` passa sencer, cada requisit RF-16 – RF-27 té almenys un test, s'actualitzen les seccions 6.1 i 6.2 de `SPECIFICATIONS.md` (versió v2.0), s'actualitza `instruccions.txt`, es crea `repositori.txt` i es fa el tag de Git `increment-2`. *(RNF-05 · dep. T23 – T34)*
 
 ---

@@ -1,4 +1,5 @@
 import re
+import time
 from datetime import date
 
 import pytest
@@ -236,3 +237,31 @@ def test_rf24_rf25_mes_amb_despeses_mostra_els_dos_grafics(client, app):
     assert 'data-url="/api/dashboard?mes=2026-12"' in cos
     assert "https://cdn.jsdelivr.net/npm/chart.js@" in cos
     assert client.get("/static/js/dashboard.js").status_code == 200
+
+
+def test_rnf08_dashboard_amb_5000_moviments_en_menys_de_500_ms(client, app):
+    with app.app_context():
+        db = get_db()
+        categories = db.execute("SELECT id, tipus FROM categoria").fetchall()
+        files = []
+        for i in range(5000):
+            categoria = categories[i % len(categories)]
+            data = f"2026-{i % 12 + 1:02d}-{i % 28 + 1:02d}"
+            files.append((categoria["tipus"], 100 + i, data, categoria["id"]))
+        db.executemany(
+            "INSERT INTO moviment (tipus, import_centims, data, categoria_id) "
+            "VALUES (?, ?, ?, ?)",
+            files,
+        )
+        db.execute(
+            "INSERT INTO pressupost (categoria_id, mes, limit_centims) "
+            "SELECT id, '2026-12', 10000 FROM categoria WHERE tipus = 'despesa'"
+        )
+        db.commit()
+
+    inici = time.perf_counter()
+    resposta = client.get("/dashboard?mes=2026-12")
+    durada = time.perf_counter() - inici
+
+    assert resposta.status_code == 200
+    assert durada < 0.5
