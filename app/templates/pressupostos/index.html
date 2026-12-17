@@ -1,5 +1,54 @@
 {% extends "base.html" %}
 {% block titol %}Pressupostos · Guardiola{% endblock %}
 {% block contingut %}
-<h1>Pressupostos</h1>
+<div class="capcalera-pagina">
+  <h1>Pressupostos del mes {{ mes }}</h1>
+  <form method="get" action="{{ url_for('pressupostos.index') }}" class="selector-mes">
+    <label for="mes">Mes</label>
+    <input id="mes" name="mes" type="month" placeholder="AAAA-MM" value="{{ mes }}">
+    <button type="submit">Veure</button>
+  </form>
+</div>
+
+<div class="columnes">
+  <section aria-labelledby="titol-assignar">
+    <h2 id="titol-assignar">Assignar un límit</h2>
+    <form method="post" action="{{ url_for('pressupostos.index', mes=mes) }}" class="formulari" novalidate>
+      <div class="camp">
+        <label for="categoria">Categoria de despesa</label>
+        <select id="categoria" name="categoria" required>
+          {% for categoria in categories %}
+          <option value="{{ categoria['id'] }}" {% if valors.categoria == categoria['id']|string %}selected{% endif %}>{{ categoria['nom'] }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.categoria %}<p class="error-camp">{{ errors.categoria }}</p>{% endif %}
+      </div>
+      <div class="camp">
+        <label for="limit">Límit mensual (€)</label>
+        <input id="limit" name="limit" type="text" value="{{ valors.limit }}" required>
+        {% if errors.limit %}<p class="error-camp">{{ errors.limit }}</p>{% endif %}
+      </div>
+      <p class="ajuda">Si la categoria ja té un límit aquest mes, se substitueix.</p>
+      <button type="submit">Desar</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="titol-limits">
+    <h2 id="titol-limits">Límits assignats</h2>
+    {% for pressupost in pressupostos %}
+    <article class="targeta pressupost">
+      <div class="capcalera-pagina">
+        <h3>{{ pressupost.categoria }}</h3>
+        <form method="post" action="{{ url_for('pressupostos.index', mes=mes) }}" class="inline-form">
+          <input type="hidden" name="categoria" value="{{ pressupost.categoria_id }}">
+          <button type="submit" name="accio" value="eliminar">Eliminar</button>
+        </form>
+      </div>
+      <p>Límit: {{ pressupost.limit_centims|euros }}</p>
+    </article>
+    {% else %}
+    <p>No hi ha cap pressupost aquest mes.</p>
+    {% endfor %}
+  </section>
+</div>
 {% endblock %}

@@ -178,3 +178,8 @@ h1 { margin-top: 0; }
 .columnes { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 1.5rem; }
 .columnes > section { min-width: 0; overflow-x: auto; }
 @media (max-width: 800px) { .columnes { grid-template-columns: 1fr; } }
+
+.ajuda { color: var(--suau); font-size: 0.9rem; }
+.pressupost { margin-bottom: 1rem; }
+.pressupost h3 { margin: 0; }
+.pressupost p { margin: 0.5rem 0 0; }
