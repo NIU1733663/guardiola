@@ -1,9 +1,19 @@
 import sqlite3
 from datetime import date
+from pathlib import Path
 
 import pytest
 
 from app.db import get_db, init_db
+
+
+def _insertar_moviment(db, categoria_id, tipus, data, descripcio, import_centims=1000):
+    db.execute(
+        "INSERT INTO moviment "
+        "(tipus, import_centims, data, categoria_id, descripcio) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (tipus, import_centims, data, categoria_id, descripcio),
+    )
 
 
 def test_rf06_formulari_nou_moviment_agrupa_categories_per_tipus(client, app):
@@ -139,3 +149,69 @@ def test_rf07_rebutjar_id_categoria_fora_de_rang(client, app):
     with app.app_context():
         count = get_db().execute("SELECT COUNT(*) AS c FROM moviment").fetchone()["c"]
         assert count == 0
+
+
+def test_rf10_llistat_ordenat_per_data_descendent(client, app):
+    with app.app_context():
+        init_db()
+        db = get_db()
+        categoria_id = db.execute(
+            "SELECT id FROM categoria WHERE nom = ? AND tipus = ?",
+            ("Transport", "despesa"),
+        ).fetchone()["id"]
+        _insertar_moviment(db, categoria_id, "despesa", "2026-11-27", "Cinema")
+        _insertar_moviment(db, categoria_id, "despesa", "2026-12-02", "Abonament")
+        _insertar_moviment(db, categoria_id, "despesa", "2026-11-29", "Llibres")
+        db.commit()
+
+    resposta = client.get("/moviments")
+    assert resposta.status_code == 200
+    cos = resposta.get_data(as_text=True)
+    posicions = [cos.find(d) for d in ("02/12/2026", "29/11/2026", "27/11/2026")]
+    assert all(posicio >= 0 for posicio in posicions)
+    assert posicions == sorted(posicions)
+
+
+def test_rf10_igualtat_de_data_ordenat_per_id_descendent(client, app):
+    with app.app_context():
+        init_db()
+        db = get_db()
+        categoria_id = db.execute(
+            "SELECT id FROM categoria WHERE nom = ? AND tipus = ?",
+            ("Transport", "despesa"),
+        ).fetchone()["id"]
+        _insertar_moviment(db, categoria_id, "despesa", "2026-12-02", "Primer")
+        _insertar_moviment(db, categoria_id, "despesa", "2026-12-02", "Segon")
+        db.commit()
+
+    resposta = client.get("/moviments")
+    assert resposta.status_code == 200
+    cos = resposta.get_data(as_text=True)
+    assert cos.find("Segon") < cos.find("Primer")
+
+
+def test_rf10_ingres_en_verd_amb_mes_i_despesa_en_vermell_amb_menos(client, app):
+    with app.app_context():
+        init_db()
+        db = get_db()
+        ingressos_id = db.execute(
+            "SELECT id FROM categoria WHERE nom = ? AND tipus = ?",
+            ("Feina", "ingres"),
+        ).fetchone()["id"]
+        despeses_id = db.execute(
+            "SELECT id FROM categoria WHERE nom = ? AND tipus = ?",
+            ("Transport", "despesa"),
+        ).fetchone()["id"]
+        _insertar_moviment(db, ingressos_id, "ingres", "2026-12-01", "Nòmina", 1000)
+        _insertar_moviment(db, despeses_id, "despesa", "2026-12-02", "Bitllet", 500)
+        db.commit()
+
+    resposta = client.get("/moviments")
+    assert resposta.status_code == 200
+    cos = resposta.get_data(as_text=True)
+    assert 'class="import import-ingres">+10,00 €' in cos
+    assert 'class="import import-despesa">-5,00 €' in cos
+
+    css = (Path(app.root_path) / "static" / "css" / "style.css").read_text()
+    assert ".import-ingres { color: var(--ok); }" in css
+    assert ".import-despesa { color: var(--error); }" in css

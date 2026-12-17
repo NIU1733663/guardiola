@@ -18,7 +18,7 @@
       <td>{{ 'Ingrés' if moviment.tipus == 'ingres' else 'Despesa' }}</td>
       <td>{{ moviment.categoria }}</td>
       <td>{{ moviment.descripcio }}</td>
-      <td>{{ moviment.import_centims|euros }}</td>
+      <td class="import import-{{ moviment.tipus }}">{{ '+' if moviment.tipus == 'ingres' else '' }}{{ moviment.import_centims|euros }}</td>
     </tr>
     {% endfor %}
   </tbody>

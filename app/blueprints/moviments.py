@@ -28,7 +28,8 @@ def index():
             "CASE WHEN m.tipus = 'despesa' THEN -m.import_centims "
             "ELSE m.import_centims END AS import_centims, "
             "c.nom AS categoria_nom "
-            "FROM moviment m JOIN categoria c ON c.id = m.categoria_id"
+            "FROM moviment m JOIN categoria c ON c.id = m.categoria_id "
+            "ORDER BY m.data DESC, m.id DESC"
         ).fetchall()
     except sqlite3.OperationalError:
         files = []
