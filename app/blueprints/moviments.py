@@ -55,17 +55,71 @@ def nou():
         tipus = request.form.get("tipus", "despesa")
         import_text = request.form.get("import", "")
         data_text = request.form.get("data", "")
-        categoria_id = request.form.get("categoria", "")
+        categoria_id_text = request.form.get("categoria", "")
         descripcio = request.form.get("descripcio", "").strip()
 
-        import_centims = text_a_centims(import_text)
-        data_iso = data_a_iso(data_text)
+        valors = {
+            "tipus": tipus,
+            "import": import_text,
+            "data": data_text,
+            "categoria": categoria_id_text,
+            "descripcio": descripcio,
+        }
+        errors = {}
+
+        # Import
+        try:
+            import_centims = text_a_centims(import_text)
+        except ValueError as e:
+            errors["import"] = str(e)
+
+        # Data
+        data_iso = None
+        try:
+            data_iso = data_a_iso(data_text)
+        except ValueError:
+            errors["data"] = "La data no és vàlida"
+
+        # Categoria
+        categoria = None
+        if categoria_id_text == "":
+            errors["categoria"] = "La categoria no existeix"
+        else:
+            try:
+                categoria_row = db.execute(
+                    "SELECT id, nom, tipus FROM categoria WHERE id = ?",
+                    (int(categoria_id_text),),
+                ).fetchone()
+            except ValueError:
+                categoria_row = None
+            if categoria_row is None:
+                errors["categoria"] = "La categoria no existeix"
+            else:
+                categoria = categoria_row
+                if categoria["tipus"] != tipus:
+                    errors["categoria"] = "El tipus no coincideix amb la categoria"
+
+        if descripcio and len(descripcio) > 100:
+            errors["descripcio"] = "La descripció no pot superar 100 caràcters"
+
+        if errors:
+            return (
+                render_template(
+                    "moviments/form.html",
+                    valors=valors,
+                    errors=errors,
+                    categories=categories,
+                    titol="Nou moviment",
+                    accio=url_for("moviments.nou"),
+                ),
+                400,
+            )
 
         db.execute(
             "INSERT INTO moviment "
             "(tipus, import_centims, data, categoria_id, descripcio) "
             "VALUES (?, ?, ?, ?, ?)",
-            (tipus, import_centims, data_iso, categoria_id, descripcio or None),
+            (tipus, import_centims, data_iso, categoria["id"], descripcio or None),
         )
         db.commit()
         flash("Moviment creat.", "ok")

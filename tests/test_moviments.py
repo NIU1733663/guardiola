@@ -1,3 +1,8 @@
+import sqlite3
+from datetime import date
+
+import pytest
+
 from app.db import get_db, init_db
 
 
@@ -59,3 +64,53 @@ def test_rf06_registrar_una_despesa_valida(client, app):
     assert "Abonament T-Jove" in cos
     assert "02/12/2026" in cos
     assert "Transport" in cos
+
+
+@pytest.mark.parametrize(
+    "import_text,data_text,categoria_nom,missatge",
+    [
+        ("0", "02/12/2026", "Transport", "L'import ha de ser més gran que 0"),
+        ("-5", "02/12/2026", "Transport", "L'import ha de ser més gran que 0"),
+        ("12,345", "02/12/2026", "Transport", "L'import admet com a màxim 2 decimals"),
+        ("2000000", "02/12/2026", "Transport", "L'import no pot superar 1.000.000 €"),
+        ("12,50", "31/02/2026", "Transport", "La data no és vàlida"),
+        ("12,50", "02/12/2026", "Inexistent", "La categoria no existeix"),
+        ("12,50", "02/12/2026", "Feina", "El tipus no coincideix amb la categoria"),
+    ],
+)
+def test_rf07_rebutjar_moviments_amb_dades_invalides(
+    client, app, import_text, data_text, categoria_nom, missatge
+):
+    with app.app_context():
+        init_db()
+        db = get_db()
+        if categoria_nom == "Inexistent":
+            categoria_id = 999999
+        else:
+            row = db.execute(
+                "SELECT id FROM categoria WHERE nom = ? LIMIT 1",
+                (categoria_nom,),
+            ).fetchone()
+            categoria_id = row["id"]
+
+    resposta = client.post(
+        "/moviments/nou",
+        data={
+            "tipus": "despesa",
+            "import": import_text,
+            "data": data_text,
+            "categoria": str(categoria_id),
+            "descripcio": "",
+        },
+    )
+
+    assert resposta.status_code == 400
+    cos = resposta.get_data(as_text=True)
+    assert missatge in cos or missatge.replace("'", "&#39;") in cos
+    # conservar valors introduïts (almenys import i data)
+    assert import_text in cos or import_text.replace(",", ",") in cos
+    assert data_text in cos
+
+    with app.app_context():
+        count = get_db().execute("SELECT COUNT(*) AS c FROM moviment").fetchone()["c"]
+        assert count == 0
