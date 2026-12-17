@@ -1,6 +1,7 @@
 import os
 
 from flask import Flask, redirect
+from werkzeug.exceptions import NotFound
 
 from app import db
 from app.blueprints import categories, dashboard, moviments
@@ -26,6 +27,11 @@ def create_app(test_config=None):
     app.register_blueprint(categories.bp)
     app.register_blueprint(dashboard.bp)
     app.register_blueprint(moviments.bp)
+
+    @app.errorhandler(OverflowError)
+    def identificador_fora_de_rang(error):
+        # SQLite no admet enters de més de 64 bits: cap recurs pot tenir aquest id.
+        return NotFound()
 
     @app.route("/")
     def arrel():
