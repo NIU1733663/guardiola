@@ -20,11 +20,17 @@ s'instal·len soles. Sense contenidor, executa:
 Crea instance/guardiola.sqlite amb les 10 categories predeterminades. Si la
 base de dades ja existeix, no esborra cap dada.
 
+Si vens de l'Increment 1, torna a executar aquesta comanda: afegeix les taules
+de pressupostos i objectius i conserva els moviments i les categories.
+
 3. Executar l'aplicació
 -----------------------
     flask --app run run --debug
 
 Obre http://127.0.0.1:5000 al navegador.
+
+Els gràfics del dashboard necessiten connexió a Internet, perquè Chart.js es
+carrega des d'un CDN. La resta de l'aplicació funciona sense connexió.
 
 4. Executar els tests
 ---------------------
