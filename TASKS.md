@@ -27,7 +27,7 @@ Llegenda: `RF` = requisit funcional · `RNF` = requisit no funcional · `dep.` =
 - [x] **T03** · Crear `app/schema.sql` amb les taules `categoria` i `moviment`, amb totes les restriccions de la secció 3.1 (CHECK, UNIQUE, FOREIGN KEY ON DELETE RESTRICT) i un índex sobre `moviment(data)`. Test: inserir un moviment amb `import_centims = 0` o amb una categoria inexistent llança `sqlite3.IntegrityError`. *(RNF-01 · dep. T02)*
 - [x] **T04** · Inserir les 10 categories predeterminades (4 d'ingrés i 6 de despesa), amb el seu color, en inicialitzar la base de dades per primer cop. Test: escenari "Categories precarregades en el primer inici". *(RF-01 · dep. T03)*
 - [x] **T05** · Crear `app/format.py` amb les funcions de conversió: `text_a_centims("12,50") → 1250` (amb les validacions d'import de RF-07: > 0, màxim 2 decimals, màxim 1.000.000 €), `centims_a_text(123456) → "1.234,56 €"` i conversió de dates `DD/MM/AAAA ↔ AAAA-MM-DD`. Registrar `centims_a_text` com a filtre Jinja2 `euros`. Tests unitaris de cada funció, inclosos els casos invàlids. *(RNF-02, RNF-06, RF-07 · dep. T01)*
-- [ ] **T06** · Crear la plantilla `base.html` (capçalera "Guardiola", menú Dashboard · Moviments · Categories, zona de missatges *flash*) i `static/css/style.css` propi. Test: `GET /categories` conté el menú amb els 3 enllaços. *(RNF-06, RNF-07 · dep. T01)*
+- [x] **T06** · Crear la plantilla `base.html` (capçalera "Guardiola", menú Dashboard · Moviments · Categories, zona de missatges *flash*) i `static/css/style.css` propi. Test: `GET /categories` conté el menú amb els 3 enllaços. *(RNF-06, RNF-07 · dep. T01)*
 
 **Categories**
 

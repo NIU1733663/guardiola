@@ -1,0 +1,84 @@
+:root {
+  --fons: #f6f7fb;
+  --text: #1f2937;
+  --suau: #6b7280;
+  --vora: #d1d5db;
+  --principal: #1d4ed8;
+  --blanc: #ffffff;
+  --error: #b91c1c;
+  --ok: #166534;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: var(--text);
+  background: var(--fons);
+  line-height: 1.4;
+}
+
+.contenidor {
+  width: min(1000px, calc(100% - 2rem));
+  margin: 0 auto;
+}
+
+.capcalera {
+  background: var(--blanc);
+  border-bottom: 1px solid var(--vora);
+}
+
+.capcalera-contingut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+}
+
+.marca {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.menu {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.menu a {
+  color: var(--principal);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.menu a:hover { text-decoration: underline; }
+
+main { padding: 1.5rem 0 2rem; }
+
+h1 { margin-top: 0; }
+
+.missatges { margin-bottom: 1rem; }
+
+.missatge {
+  margin: 0 0 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--vora);
+  background: var(--blanc);
+}
+
+.missatge-error {
+  color: var(--error);
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.missatge-ok {
+  color: var(--ok);
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}

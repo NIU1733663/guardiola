@@ -45,3 +45,16 @@ def test_rf01_categories_no_es_reafegeixen_en_inicialitzar_dues_vegades(app):
         noms = [row["nom"] for row in db.execute("SELECT nom FROM categoria")]
         assert len(noms) == 9
         assert "Oci" not in noms
+
+
+def test_rnf06_categories_mostra_menu_principal(client):
+    resposta = client.get("/categories")
+
+    assert resposta.status_code == 200
+    cos = resposta.get_data(as_text=True)
+    assert "Dashboard" in cos
+    assert "Moviments" in cos
+    assert "Categories" in cos
+    assert 'href="/dashboard"' in cos
+    assert 'href="/moviments"' in cos
+    assert 'href="/categories"' in cos

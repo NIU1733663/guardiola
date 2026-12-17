@@ -3,6 +3,7 @@ import os
 from flask import Flask, redirect
 
 from app import db
+from app.blueprints import categories, dashboard, moviments
 from app.format import centims_a_text
 
 
@@ -21,6 +22,10 @@ def create_app(test_config=None):
     os.makedirs(app.instance_path, exist_ok=True)
     db.init_app(app)
     app.jinja_env.filters["euros"] = centims_a_text
+
+    app.register_blueprint(categories.bp)
+    app.register_blueprint(dashboard.bp)
+    app.register_blueprint(moviments.bp)
 
     @app.route("/")
     def arrel():
