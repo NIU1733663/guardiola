@@ -208,3 +208,5 @@ h1 { margin-top: 0; }
 .grafics .targeta { min-width: 0; }
 .grafics h3 { margin: 0 0 0.75rem; }
 .grafic { position: relative; height: 280px; }
+
+.import, .targeta strong { white-space: nowrap; }

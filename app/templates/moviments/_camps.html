@@ -22,6 +22,7 @@
   <div class="camp">
     <label for="categoria">Categoria</label>
     <select id="categoria" name="categoria" required>
+      <option value="">Tria una categoria</option>
       {% for tipus, etiqueta in [('ingres', 'Ingressos'), ('despesa', 'Despeses')] %}
       <optgroup label="{{ etiqueta }}">
         {% for categoria in categories[tipus] %}
