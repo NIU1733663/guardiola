@@ -23,3 +23,37 @@ def resum_mes(db, mes):
         "saldo": del_mes["ingres"] - del_mes["despesa"],
         "saldo_acumulat": acumulat["ingres"] - acumulat["despesa"],
     }
+
+
+def _estat_pressupost(gastat, limit):
+    """ok (< 80 %), avis (de 80 % a < 100 %) o superat (>= 100 %)."""
+    if gastat >= limit:
+        return "superat"
+    if gastat * 100 >= limit * 80:
+        return "avis"
+    return "ok"
+
+
+def pressupostos_mes(db, mes):
+    """Gastat, límit, percentatge (enter, sense arrodonir amunt) i estat."""
+    files = db.execute(
+        "SELECT p.categoria_id, c.nom AS categoria, p.limit_centims AS limit_centims, "
+        "COALESCE(SUM(m.import_centims), 0) AS gastat "
+        "FROM pressupost p "
+        "JOIN categoria c ON c.id = p.categoria_id "
+        "LEFT JOIN moviment m ON m.categoria_id = p.categoria_id "
+        "AND m.tipus = 'despesa' AND m.data BETWEEN ? AND ? "
+        "WHERE p.mes = ? GROUP BY p.id ORDER BY casefold(c.nom)",
+        (f"{mes}-01", f"{mes}-31", mes),
+    ).fetchall()
+    return [
+        {
+            "categoria_id": fila["categoria_id"],
+            "categoria": fila["categoria"],
+            "gastat": fila["gastat"],
+            "limit": fila["limit_centims"],
+            "percentatge": fila["gastat"] * 100 // fila["limit_centims"],
+            "estat": _estat_pressupost(fila["gastat"], fila["limit_centims"]),
+        }
+        for fila in files
+    ]
