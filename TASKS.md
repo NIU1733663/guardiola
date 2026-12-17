@@ -76,7 +76,7 @@ Llegenda: `RF` = requisit funcional · `RNF` = requisit no funcional · `dep.` =
 **Objectius d'estalvi**
 
 - [x] **T27** · Crear un objectiu d'estalvi (`GET/POST /objectius/nou`): nom, import objectiu > 0 i data límit opcional posterior a avui. Tests: escenaris "Crear un objectiu d'estalvi" i "Rebutjar una data límit passada". *(RF-20 · dep. T23, T05)*
-- [ ] **T28** · Registrar aportacions a un objectiu (`POST /objectius/<id>/aportacions`) amb import > 0 i data. Test: escenari "Aportacions i percentatge assolit". *(RF-21 · dep. T27)*
+- [x] **T28** · Registrar aportacions a un objectiu (`POST /objectius/<id>/aportacions`) amb import > 0 i data. Test: escenari "Aportacions i percentatge assolit". *(RF-21 · dep. T27)*
 - [ ] **T29** · Pàgina `GET /objectius` amb l'import acumulat, el percentatge, la barra de progrés (plena a partir del 100 %) i l'etiqueta "Assolit". Tests: escenaris "Aportacions i percentatge assolit" i "Objectiu assolit". *(RF-22 · dep. T28)*
 - [ ] **T30** · Verificar que les aportacions no intervenen en cap consulta de saldo ni de resum. Test: escenari "Les aportacions no modifiquen el saldo". *(RF-23 · dep. T28, T19)*
 

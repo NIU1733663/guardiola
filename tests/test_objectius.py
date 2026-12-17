@@ -82,3 +82,52 @@ def test_rf20_rebutjar_dades_invalides(client, app, canvis, missatge):
     assert resposta.status_code == 400
     assert missatge in _text(resposta)
     assert _total(app, "objectiu_estalvi") == 0
+
+
+def _aportar(client, import_, data="17/12/2026", objectiu_id=1, **opcions):
+    return client.post(
+        f"/objectius/{objectiu_id}/aportacions",
+        data={"import": import_, "data": data},
+        **opcions,
+    )
+
+
+def test_rf21_registrar_aportacions(client, app):
+    _crear_objectiu(client)
+
+    for import_ in ("50,00", "25,00"):
+        assert _aportar(client, import_).status_code == 302
+
+    with app.app_context():
+        files = get_db().execute(
+            "SELECT objectiu_id, import_centims, data FROM aportacio ORDER BY id"
+        ).fetchall()
+    assert [tuple(fila) for fila in files] == [
+        (1, 5000, "2026-12-17"),
+        (1, 2500, "2026-12-17"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "import_,data,missatge",
+    [
+        ("0", "17/12/2026", "L'import ha de ser més gran que 0"),
+        ("-5", "17/12/2026", "L'import ha de ser més gran que 0"),
+        ("50,00", "31/02/2026", "La data no és vàlida"),
+    ],
+)
+def test_rf21_aportacio_invalida_es_rebutja(client, app, import_, data, missatge):
+    _crear_objectiu(client)
+
+    resposta = _aportar(client, import_, data)
+
+    assert resposta.status_code == 400
+    cos = _text(resposta)
+    assert missatge in cos
+    assert f'value="{import_}"' in cos
+    assert f'value="{data}"' in cos
+    assert _total(app, "aportacio") == 0
+
+
+def test_rf21_objectiu_inexistent_retorna_404(client):
+    assert _aportar(client, "50,00", objectiu_id=9999).status_code == 404

@@ -12,6 +12,20 @@
     <h2>{{ objectiu.nom }}</h2>
     <p>Objectiu: {{ objectiu.import_objectiu_centims|euros }}</p>
     {% if objectiu.data_limit %}<p>Data límit: {{ objectiu.data_limit|data }}</p>{% endif %}
+    {% set rebutjada = aportacio.objectiu_id == objectiu.id %}
+    <form method="post" action="{{ url_for('objectius.aportar', objectiu_id=objectiu.id) }}" class="aportacio" novalidate>
+      <div class="camp">
+        <label for="import-{{ objectiu.id }}">Aportació (€)</label>
+        <input id="import-{{ objectiu.id }}" name="import" type="text" value="{{ aportacio.import if rebutjada }}">
+        {% if rebutjada and errors.import %}<p class="error-camp">{{ errors.import }}</p>{% endif %}
+      </div>
+      <div class="camp">
+        <label for="data-{{ objectiu.id }}">Data (DD/MM/AAAA)</label>
+        <input id="data-{{ objectiu.id }}" name="data" type="text" value="{{ aportacio.data if rebutjada else avui|data }}">
+        {% if rebutjada and errors.data %}<p class="error-camp">{{ errors.data }}</p>{% endif %}
+      </div>
+      <button type="submit">Aportar</button>
+    </form>
   </article>
   {% else %}
   <p>Encara no hi ha cap objectiu d'estalvi.</p>
