@@ -10,9 +10,14 @@
   <h2 id="titol-ingressos">Ingressos</h2>
   <ul class="llista-categories">
     {% for categoria in ingressos %}
-      <li>
-        {{ categoria["nom"] }}
-        <a href="{{ url_for('categories.editar', categoria_id=categoria['id']) }}">Editar</a>
+      <li class="categoria-item">
+        <span>{{ categoria["nom"] }}</span>
+        <span class="accions-categoria">
+          <a href="{{ url_for('categories.editar', categoria_id=categoria['id']) }}">Editar</a>
+          <form method="post" action="{{ url_for('categories.esborrar', categoria_id=categoria['id']) }}" class="inline-form">
+            <button type="submit">Esborrar</button>
+          </form>
+        </span>
       </li>
     {% else %}
       <li>No hi ha categories d'ingrés.</li>
@@ -24,9 +29,14 @@
   <h2 id="titol-despeses">Despeses</h2>
   <ul class="llista-categories">
     {% for categoria in despeses %}
-      <li>
-        {{ categoria["nom"] }}
-        <a href="{{ url_for('categories.editar', categoria_id=categoria['id']) }}">Editar</a>
+      <li class="categoria-item">
+        <span>{{ categoria["nom"] }}</span>
+        <span class="accions-categoria">
+          <a href="{{ url_for('categories.editar', categoria_id=categoria['id']) }}">Editar</a>
+          <form method="post" action="{{ url_for('categories.esborrar', categoria_id=categoria['id']) }}" class="inline-form">
+            <button type="submit">Esborrar</button>
+          </form>
+        </span>
       </li>
     {% else %}
       <li>No hi ha categories de despesa.</li>

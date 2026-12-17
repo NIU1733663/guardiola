@@ -34,7 +34,7 @@ Llegenda: `RF` = requisit funcional · `RNF` = requisit no funcional · `dep.` =
 - [x] **T07** · Pàgina `GET /categories` amb el llistat de categories separat en dues seccions (Ingressos i Despeses), ordenat alfabèticament. Test: es mostren les 10 categories predeterminades a la secció correcta. *(RF-02 · dep. T04, T06)*
 - [x] **T08** · Crear una categoria (`GET/POST /categories/nova`): nom d'1 a 30 caràcters i tipus `ingres`/`despesa`; el color s'assigna automàticament d'una paleta fixa. Rebutjar noms buits o duplicats per al mateix tipus sense distingir majúscules. Tests: escenaris "Crear una categoria nova", "Rebutjar una categoria amb nom buit" i "Rebutjar un nom de categoria duplicat". *(RF-02, RF-04 · dep. T07)*
 - [x] **T09** · Reanomenar una categoria (`GET/POST /categories/<id>/editar`) sense permetre canviar-ne el tipus, amb la mateixa validació de duplicats. Test: escenari "Reanomenar una categoria". *(RF-03, RF-04 · dep. T08)*
-- [ ] **T10** · Esborrar una categoria (`POST /categories/<id>/esborrar`) només si no té moviments; si en té, mostrar "No es pot esborrar: la categoria té N moviments". Tests: escenaris "Esborrar una categoria sense moviments" i "No es pot esborrar una categoria amb moviments". *(RF-05 · dep. T08, T03)*
+- [x] **T10** · Esborrar una categoria (`POST /categories/<id>/esborrar`) només si no té moviments; si en té, mostrar "No es pot esborrar: la categoria té N moviments". Tests: escenaris "Esborrar una categoria sense moviments" i "No es pot esborrar una categoria amb moviments". *(RF-05 · dep. T08, T03)*
 
 **Moviments**
 

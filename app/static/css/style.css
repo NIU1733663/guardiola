@@ -104,6 +104,17 @@ h1 { margin-top: 0; }
 }
 
 .llista-categories { padding-left: 1.25rem; }
+.categoria-item { margin-bottom: 0.5rem; }
+.accions-categoria { margin-left: 0.75rem; display: inline-flex; gap: 0.75rem; align-items: center; }
+.inline-form { display: inline; margin: 0; }
+.inline-form button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #b91c1c;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 .formulari {
   max-width: 480px;

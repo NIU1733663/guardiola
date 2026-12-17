@@ -157,3 +157,24 @@ def editar(categoria_id):
         accio=url_for("categories.editar", categoria_id=categoria_id),
         mostra_tipus=False,
     )
+
+
+@bp.post("/<int:categoria_id>/esborrar")
+def esborrar(categoria_id):
+    db = get_db()
+    categoria = _obte_categoria_o_404(db, categoria_id)
+    total_moviments = db.execute(
+        "SELECT COUNT(*) FROM moviment WHERE categoria_id = ?",
+        (categoria_id,),
+    ).fetchone()[0]
+    if total_moviments > 0:
+        flash(
+            f"No es pot esborrar: la categoria té {total_moviments} moviments",
+            "error",
+        )
+        return redirect(url_for("categories.index"))
+
+    db.execute("DELETE FROM categoria WHERE id = ?", (categoria_id,))
+    db.commit()
+    flash("Categoria esborrada.", "ok")
+    return redirect(url_for("categories.index"))

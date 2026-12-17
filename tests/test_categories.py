@@ -252,3 +252,70 @@ def test_rf03_renomenar_categoria_inexistent_retorna_404(client, app):
 
     resposta = client.get("/categories/9999/editar")
     assert resposta.status_code == 404
+
+
+def test_rf05_esborrar_una_categoria_sense_moviments(client, app):
+    with app.app_context():
+        init_db()
+        db = get_db()
+        db.execute(
+            "INSERT INTO categoria (nom, tipus, color) VALUES (?, ?, ?)",
+            ("Gimnàs", "despesa", "#AABBCC"),
+        )
+        db.commit()
+        categoria_id = db.execute(
+            "SELECT id FROM categoria WHERE nom = ? AND tipus = ?",
+            ("Gimnàs", "despesa"),
+        ).fetchone()["id"]
+
+    resposta = client.post(
+        f"/categories/{categoria_id}/esborrar",
+        follow_redirects=True,
+    )
+
+    assert resposta.status_code == 200
+    cos = resposta.get_data(as_text=True)
+    assert "Gimnàs" not in cos
+
+    with app.app_context():
+        categoria = get_db().execute(
+            "SELECT id FROM categoria WHERE id = ?",
+            (categoria_id,),
+        ).fetchone()
+        assert categoria is None
+
+
+def test_rf05_no_es_pot_esborrar_una_categoria_amb_moviments(client, app):
+    with app.app_context():
+        init_db()
+        db = get_db()
+        categoria_id = db.execute(
+            "SELECT id FROM categoria WHERE nom = ? AND tipus = ?",
+            ("Transport", "despesa"),
+        ).fetchone()["id"]
+        for i in range(3):
+            db.execute(
+                "INSERT INTO moviment (tipus, import_centims, data, categoria_id, descripcio, creat_el) "
+                "VALUES ('despesa', 1000, ?, ?, ?, '2026-12-01 10:00:00')",
+                (f"2026-12-0{i + 1}", categoria_id, f"Moviment {i + 1}"),
+            )
+        db.commit()
+
+    resposta = client.post(
+        f"/categories/{categoria_id}/esborrar",
+        follow_redirects=True,
+    )
+
+    assert resposta.status_code == 200
+    cos = resposta.get_data(as_text=True)
+    assert "No es pot esborrar: la categoria té 3 moviments" in cos
+    assert "Transport" in cos
+
+    with app.app_context():
+        db = get_db()
+        categoria = db.execute(
+            "SELECT id, nom FROM categoria WHERE id = ?",
+            (categoria_id,),
+        ).fetchone()
+        assert categoria is not None
+        assert categoria["nom"] == "Transport"
