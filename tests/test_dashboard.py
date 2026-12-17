@@ -158,3 +158,54 @@ def test_rf14_esborrar_des_del_dashboard_actualitza_el_resum(client, app):
     assert resposta.request.path == "/dashboard"
     assert "Cinema" not in resposta.get_data(as_text=True)
     assert _targetes(resposta)["Despeses del mes"] == "0,00 €"
+
+
+def test_rf24_rf26_dades_del_grafic_per_categoria(client, app):
+    _moviment(app, "Oci", 3000, "2026-12-01")
+    _moviment(app, "Oci", 500, "2026-12-31")
+    _moviment(app, "Transport", 2000, "2026-12-10")
+    _moviment(app, "Feina", 64000, "2026-12-10")
+    _moviment(app, "Menjar", 999, "2026-11-30")
+    with app.app_context():
+        colors = dict(
+            tuple(fila) for fila in get_db().execute("SELECT nom, color FROM categoria")
+        )
+
+    resposta = client.get("/api/dashboard?mes=2026-12")
+
+    assert resposta.status_code == 200
+    assert resposta.is_json
+    assert resposta.json["per_categoria"] == [
+        {"categoria": "Oci", "color": colors["Oci"], "total_centims": 3500},
+        {"categoria": "Transport", "color": colors["Transport"], "total_centims": 2000},
+    ]
+
+
+def test_rf25_rf26_evolucio_dels_ultims_6_mesos_amb_mesos_buits(client, app):
+    _moviment(app, "Feina", 64000, "2026-12-01")
+    _moviment(app, "Oci", 3500, "2026-12-31")
+    _moviment(app, "Oci", 1000, "2026-09-15")
+    _moviment(app, "Oci", 7777, "2026-06-30")
+
+    evolucio = client.get("/api/dashboard?mes=2026-12").json["evolucio"]
+
+    assert evolucio == [
+        {"mes": "2026-07", "ingressos": 0, "despeses": 0},
+        {"mes": "2026-08", "ingressos": 0, "despeses": 0},
+        {"mes": "2026-09", "ingressos": 0, "despeses": 1000},
+        {"mes": "2026-10", "ingressos": 0, "despeses": 0},
+        {"mes": "2026-11", "ingressos": 0, "despeses": 0},
+        {"mes": "2026-12", "ingressos": 64000, "despeses": 3500},
+    ]
+
+
+def test_rf25_evolucio_amb_canvi_d_any(client):
+    evolucio = client.get("/api/dashboard?mes=2027-02").json["evolucio"]
+
+    assert [fila["mes"] for fila in evolucio] == [
+        "2026-09", "2026-10", "2026-11", "2026-12", "2027-01", "2027-02",
+    ]
+
+
+def test_rf26_mes_invalid_retorna_400(client):
+    assert client.get("/api/dashboard?mes=2026-13").status_code == 400

@@ -75,3 +75,42 @@ def objectius_amb_progres(db):
         }
         for fila in files
     ]
+
+
+def despesa_per_categoria(db, mes):
+    files = db.execute(
+        "SELECT c.nom AS categoria, c.color, SUM(m.import_centims) AS total_centims "
+        "FROM moviment m JOIN categoria c ON c.id = m.categoria_id "
+        "WHERE m.tipus = 'despesa' AND m.data BETWEEN ? AND ? "
+        "GROUP BY c.id ORDER BY total_centims DESC, casefold(c.nom)",
+        (f"{mes}-01", f"{mes}-31"),
+    ).fetchall()
+    return [dict(fila) for fila in files]
+
+
+def _ultims_mesos(mes, quantitat):
+    any_, numero = (int(part) for part in mes.split("-"))
+    total = any_ * 12 + numero - 1
+    return [
+        f"{m // 12:04d}-{m % 12 + 1:02d}"
+        for m in range(total - quantitat + 1, total + 1)
+    ]
+
+
+def evolucio_mensual(db, mes, quantitat=6):
+    """Ingressos i despeses dels últims mesos, amb 0 als mesos buits."""
+    mesos = _ultims_mesos(mes, quantitat)
+    files = db.execute(
+        "SELECT substr(data, 1, 7) AS mes, tipus, SUM(import_centims) AS total "
+        "FROM moviment WHERE data BETWEEN ? AND ? GROUP BY 1, 2",
+        (f"{mesos[0]}-01", f"{mesos[-1]}-31"),
+    ).fetchall()
+    totals = {(fila["mes"], fila["tipus"]): fila["total"] for fila in files}
+    return [
+        {
+            "mes": m,
+            "ingressos": totals.get((m, "ingres"), 0),
+            "despeses": totals.get((m, "despesa"), 0),
+        }
+        for m in mesos
+    ]

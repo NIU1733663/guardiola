@@ -7,14 +7,19 @@ from app.blueprints.moviments import (
     ultims_moviments,
     valors_inicials,
 )
-from app.consultes import pressupostos_mes, resum_mes
+from app.consultes import (
+    despesa_per_categoria,
+    evolucio_mensual,
+    pressupostos_mes,
+    resum_mes,
+)
 from app.db import get_db
 from app.format import es_mes_valid
 
-bp = Blueprint("dashboard", __name__, url_prefix="/dashboard")
+bp = Blueprint("dashboard", __name__)
 
 
-@bp.get("")
+@bp.get("/dashboard")
 def index():
     mes = request.args.get("mes") or date.today().strftime("%Y-%m")
     if not es_mes_valid(mes):
@@ -32,3 +37,17 @@ def index():
         valors=valors_inicials(),
         torna="dashboard",
     )
+
+
+@bp.get("/api/dashboard")
+def dades_grafics():
+    """Dades dels gràfics; tots els imports són en cèntims."""
+    mes = request.args.get("mes") or date.today().strftime("%Y-%m")
+    if not es_mes_valid(mes):
+        return {"error": "Mes no vàlid"}, 400
+
+    db = get_db()
+    return {
+        "per_categoria": despesa_per_categoria(db, mes),
+        "evolucio": evolucio_mensual(db, mes),
+    }

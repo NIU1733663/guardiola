@@ -82,7 +82,7 @@ Llegenda: `RF` = requisit funcional · `RNF` = requisit no funcional · `dep.` =
 
 **Dashboard amb gràfics**
 
-- [ ] **T31** · Ruta `GET /api/dashboard?mes=AAAA-MM` que retorna JSON amb `per_categoria` (despesa del mes per categoria, amb el color) i `evolucio` (ingressos i despeses dels 6 últims mesos, amb 0 als mesos buits). Retorna 400 si el mes és invàlid. Tests: escenaris "Dades del gràfic per categoria" i "Evolució dels últims 6 mesos amb mesos buits". *(RF-24, RF-25, RF-26 · dep. T19)*
+- [x] **T31** · Ruta `GET /api/dashboard?mes=AAAA-MM` que retorna JSON amb `per_categoria` (despesa del mes per categoria, amb el color) i `evolucio` (ingressos i despeses dels 6 últims mesos, amb 0 als mesos buits). Retorna 400 si el mes és invàlid. Tests: escenaris "Dades del gràfic per categoria" i "Evolució dels últims 6 mesos amb mesos buits". *(RF-24, RF-25, RF-26 · dep. T19)*
 - [ ] **T32** · Crear `static/js/dashboard.js` (JavaScript vanilla) que demana `/api/dashboard` i dibuixa amb Chart.js (CDN) el gràfic circular i el de barres; si no hi ha despeses, mostra "Encara no hi ha despeses aquest mes". Test: escenari "Mes sense despeses" (el missatge és a l'HTML quan `per_categoria` és buit). *(RF-24, RF-25, RNF-07 · dep. T31, T26)*
 
 **Exportació**
