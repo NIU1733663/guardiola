@@ -1,0 +1,33 @@
+GUARDIOLA - Instruccions d'execució
+====================================
+
+Requisits
+---------
+- Docker Desktop i Visual Studio Code amb l'extensió "Dev Containers".
+- Alternativa sense contenidor: Python 3.11.
+
+1. Obrir el projecte
+--------------------
+Obre la carpeta amb VS Code i tria "Reopen in Container". Les dependències
+s'instal·len soles. Sense contenidor, executa:
+
+    pip install -r requirements.txt
+
+2. Crear la base de dades (només el primer cop)
+-----------------------------------------------
+    flask --app run init-db
+
+Crea instance/guardiola.sqlite amb les 10 categories predeterminades. Si la
+base de dades ja existeix, no esborra cap dada.
+
+3. Executar l'aplicació
+-----------------------
+    flask --app run run --debug
+
+Obre http://127.0.0.1:5000 al navegador.
+
+4. Executar els tests
+---------------------
+    pytest
+
+Els tests fan servir una base de dades temporal i no modifiquen la teva.

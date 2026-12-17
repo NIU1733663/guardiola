@@ -586,7 +586,7 @@ Característica: Dashboard amb gràfics i exportació
 
 | Increment | Objectiu | Històries | Requisits | Estat |
 |---|---|---|---|---|
-| 1 — MVP | Categories, moviments, llistat amb filtres i resum mensual | HU-01 – HU-06 | RF-01 – RF-15, RNF-01 – RNF-07 | Pendent |
+| 1 — MVP | Categories, moviments, llistat amb filtres i resum mensual | HU-01 – HU-06 | RF-01 – RF-15, RNF-01 – RNF-07 | Completat |
 | 2 — Avançat | Pressupostos, objectius d'estalvi, gràfics i exportació CSV | HU-07 – HU-10 | RF-16 – RF-27, RNF-08 | Pendent |
 
 ### 6.2 Registre de canvis
@@ -594,7 +594,7 @@ Característica: Dashboard amb gràfics i exportació
 | Versió | Data | Increment | Què s'ha incorporat | Tests |
 |---|---|---|---|---|
 | v1.0 | 17/12/2026 | — | Especificació inicial: visió general, user stories, models Mermaid, requisits SOPHIST i escenaris Gherkin. | — |
-| v1.1 | | 1 | | |
+| v1.1 | 17/12/2026 | 1 | Categories (precàrrega, alta, reanomenar, esborrar), moviments (alta, edició, esborrat, validacions, filtres, cerca i paginació) i dashboard amb resum mensual. | 88 tests de pytest, tots correctes (RF-01 – RF-15) |
 | v2.0 | | 2 | | |
 
 ---

@@ -55,7 +55,7 @@ Llegenda: `RF` = requisit funcional · `RNF` = requisit no funcional · `dep.` =
 
 **Tancament de l'Increment 1**
 
-- [ ] **T22** · Tancar l'increment: `pytest` passa sencer, cada requisit RF-01 – RF-15 té almenys un test, s'actualitzen les seccions 6.1 i 6.2 de `SPECIFICATIONS.md` (versió v1.1), es crea `instruccions.txt` i es fa el tag de Git `increment-1`. *(RNF-05 · dep. T01 – T21)*
+- [x] **T22** · Tancar l'increment: `pytest` passa sencer, cada requisit RF-01 – RF-15 té almenys un test, s'actualitzen les seccions 6.1 i 6.2 de `SPECIFICATIONS.md` (versió v1.1), es crea `instruccions.txt` i es fa el tag de Git `increment-1`. *(RNF-05 · dep. T01 – T21)*
 
 ---
 
