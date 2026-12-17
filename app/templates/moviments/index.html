@@ -35,28 +35,7 @@
 </form>
 
 {% if moviments %}
-<table class="taula-moviments">
-  <thead>
-    <tr><th>Data</th><th>Tipus</th><th>Categoria</th><th>Descripció</th><th>Import</th><th>Accions</th></tr>
-  </thead>
-  <tbody>
-    {% for moviment in moviments %}
-    <tr>
-      <td>{{ moviment.data }}</td>
-      <td>{{ 'Ingrés' if moviment.tipus == 'ingres' else 'Despesa' }}</td>
-      <td>{{ moviment.categoria }}</td>
-      <td>{{ moviment.descripcio }}</td>
-      <td class="import import-{{ moviment.tipus }}">{{ '+' if moviment.tipus == 'ingres' else '' }}{{ moviment.import_centims|euros }}</td>
-      <td class="accions">
-        <a href="{{ url_for('moviments.editar', moviment_id=moviment.id) }}">Editar</a>
-        <form method="post" action="{{ url_for('moviments.esborrar', moviment_id=moviment.id) }}" class="inline-form" onsubmit="return confirm('Vols esborrar aquest moviment?')">
-          <button type="submit">Esborrar</button>
-        </form>
-      </td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
+{% include "moviments/_taula.html" %}
 {% if total_pagines > 1 %}
 <nav class="paginacio" aria-label="Paginació">
   {% if pagina > 1 %}<a rel="prev" href="{{ url_for('moviments.index', pagina=pagina - 1, **filtres_url) }}">Anterior</a>{% endif %}

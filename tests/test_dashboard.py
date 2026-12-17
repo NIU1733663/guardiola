@@ -88,3 +88,73 @@ def test_rf15_mes_amb_format_invalid(client, mes):
     cos = resposta.get_data(as_text=True)
     assert "Mes no vàlid" in cos
     assert "Resum del mes 2026-12" in cos
+
+
+def _dades_formulari(app, **canvis):
+    with app.app_context():
+        transport = get_db().execute(
+            "SELECT id FROM categoria WHERE nom = ?", ("Transport",)
+        ).fetchone()["id"]
+    return {
+        "tipus": "despesa",
+        "import": "12,50",
+        "data": "02/12/2026",
+        "categoria": str(transport),
+        "descripcio": "Abonament T-Jove",
+        **canvis,
+    }
+
+
+def test_rf06_crear_un_moviment_des_del_dashboard(client, app):
+    cos = client.get("/dashboard?mes=2026-12").get_data(as_text=True)
+    accio = "/moviments/nou?torna=dashboard"
+    assert f'action="{accio}"' in cos
+
+    resposta = client.post(accio, data=_dades_formulari(app))
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/dashboard?mes=2026-12"
+    resposta = client.get(resposta.headers["Location"])
+    assert _targetes(resposta)["Despeses del mes"] == "12,50 €"
+    cos = resposta.get_data(as_text=True)
+    assert "Abonament T-Jove" in cos
+    assert "-12,50 €" in cos
+
+
+def test_rf07_error_des_del_dashboard_retorna_el_formulari(client, app):
+    resposta = client.post(
+        "/moviments/nou?torna=dashboard",
+        data=_dades_formulari(app, data="31/02/2026"),
+    )
+
+    assert resposta.status_code == 400
+    assert "La data no és vàlida" in resposta.get_data(as_text=True)
+
+
+def test_rf10_dashboard_mostra_els_5_ultims_moviments_del_mes(client, app):
+    for dia in range(1, 8):
+        _moviment(app, "Oci", 100, f"2026-12-{dia:02d}", f"Despesa {dia}")
+    _moviment(app, "Oci", 100, "2027-01-01", "Altre mes")
+
+    cos = client.get("/dashboard?mes=2026-12").get_data(as_text=True)
+
+    posicions = [cos.find(f"Despesa {dia}<") for dia in (7, 6, 5, 4, 3)]
+    assert -1 not in posicions
+    assert posicions == sorted(posicions)
+    assert "Despesa 2<" not in cos
+    assert "Altre mes" not in cos
+
+
+def test_rf14_esborrar_des_del_dashboard_actualitza_el_resum(client, app):
+    _moviment(app, "Oci", 3500, "2026-12-05", "Cinema")
+    cos = client.get("/dashboard?mes=2026-12").get_data(as_text=True)
+    assert 'href="/moviments/1/editar?torna=dashboard"' in cos
+    assert 'action="/moviments/1/esborrar?torna=dashboard"' in cos
+
+    resposta = client.post(
+        "/moviments/1/esborrar?torna=dashboard", follow_redirects=True
+    )
+
+    assert resposta.request.path == "/dashboard"
+    assert "Cinema" not in resposta.get_data(as_text=True)
+    assert _targetes(resposta)["Despeses del mes"] == "0,00 €"

@@ -23,4 +23,25 @@
   </article>
   {% endfor %}
 </section>
+
+<div class="columnes">
+  <section aria-labelledby="titol-nou">
+    <h2 id="titol-nou">Nou moviment</h2>
+    <form method="post" action="{{ url_for('moviments.nou', torna='dashboard') }}" class="formulari" novalidate>
+      {% include "moviments/_camps.html" %}
+
+      <button type="submit">Desar</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="titol-ultims">
+    <h2 id="titol-ultims">Últims moviments del mes</h2>
+    {% if moviments %}
+    {% include "moviments/_taula.html" %}
+    <p><a href="{{ url_for('moviments.index', mes=mes) }}">Veure tots els moviments del mes</a></p>
+    {% else %}
+    <p>No hi ha moviments aquest mes.</p>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}

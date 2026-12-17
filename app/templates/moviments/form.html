@@ -4,46 +4,7 @@
 <h1>{{ titol }}</h1>
 
 <form method="post" class="formulari" novalidate>
-  <div class="camp">
-    <label for="tipus">Tipus</label>
-    <select id="tipus" name="tipus" required>
-      <option value="ingres" {% if valors['tipus'] == 'ingres' %}selected{% endif %}>Ingrés</option>
-      <option value="despesa" {% if valors['tipus'] == 'despesa' %}selected{% endif %}>Despesa</option>
-    </select>
-    {% if errors and errors.get('tipus') %}<p class="error-camp">{{ errors['tipus'] }}</p>{% endif %}
-  </div>
-
-  <div class="camp">
-    <label for="import_moviment">Import (€)</label>
-    <input id="import_moviment" name="import" type="text" value="{{ valors['import'] }}" required>
-    {% if errors and 'import' in errors %}<p class="error-camp">{{ errors['import'] }}</p>{% endif %}
-  </div>
-
-  <div class="camp">
-    <label for="data">Data (DD/MM/AAAA)</label>
-    <input id="data" name="data" type="text" value="{{ valors['data'] }}" required>
-    {% if errors and errors.get('data') %}<p class="error-camp">{{ errors['data'] }}</p>{% endif %}
-  </div>
-
-  <div class="camp">
-    <label for="categoria">Categoria</label>
-    <select id="categoria" name="categoria" required>
-      {% for tipus, etiqueta in [('ingres', 'Ingressos'), ('despesa', 'Despeses')] %}
-      <optgroup label="{{ etiqueta }}">
-        {% for categoria in categories[tipus] %}
-        <option value="{{ categoria['id'] }}" {% if valors['categoria']|string == categoria['id']|string %}selected{% endif %}>{{ categoria['nom'] }}</option>
-        {% endfor %}
-      </optgroup>
-      {% endfor %}
-    </select>
-    {% if errors and errors.get('categoria') %}<p class="error-camp">{{ errors['categoria'] }}</p>{% endif %}
-  </div>
-
-  <div class="camp">
-    <label for="descripcio">Descripció (opcional)</label>
-    <input id="descripcio" name="descripcio" type="text" maxlength="100" value="{{ valors['descripcio'] }}">
-    {% if errors and 'descripcio' in errors %}<p class="error-camp">{{ errors['descripcio'] }}</p>{% endif %}
-  </div>
+  {% include "moviments/_camps.html" %}
 
   <div class="accions-formulari">
     <button type="submit">Desar</button>

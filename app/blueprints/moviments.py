@@ -16,7 +16,7 @@ bp = Blueprint("moviments", __name__, url_prefix="/moviments")
 MOVIMENTS_PER_PAGINA = 20
 
 
-def _categories_agrupades(db):
+def categories_agrupades(db):
     categories = db.execute(
         "SELECT id, nom, tipus FROM categoria ORDER BY nom COLLATE NOCASE ASC"
     ).fetchall()
@@ -70,9 +70,8 @@ def _total_pagines(db, filtres):
     return max(1, -(-total // MOVIMENTS_PER_PAGINA))
 
 
-def _cerca_moviments(db, filtres, pagina):
+def _cerca_moviments(db, filtres, pagina=1, per_pagina=MOVIMENTS_PER_PAGINA):
     where, parametres = _condicions(filtres)
-    desplacament = (pagina - 1) * MOVIMENTS_PER_PAGINA
     files = db.execute(
         "SELECT m.id, m.tipus, m.data, m.descripcio, "
         "CASE WHEN m.tipus = 'despesa' THEN -m.import_centims "
@@ -81,7 +80,7 @@ def _cerca_moviments(db, filtres, pagina):
         "FROM moviment m JOIN categoria c ON c.id = m.categoria_id "
         + where
         + "ORDER BY m.data DESC, m.id DESC LIMIT ? OFFSET ?",
-        parametres + [MOVIMENTS_PER_PAGINA, desplacament],
+        parametres + [per_pagina, (pagina - 1) * per_pagina],
     ).fetchall()
     return [
         {
@@ -96,6 +95,28 @@ def _cerca_moviments(db, filtres, pagina):
     ]
 
 
+def ultims_moviments(db, mes, quantitat=5):
+    filtres = {"mes": mes, "categoria": None, "q": ""}
+    return _cerca_moviments(db, filtres, per_pagina=quantitat)
+
+
+def valors_inicials():
+    return {
+        "tipus": "despesa",
+        "import": "",
+        "data": date.today().strftime("%d/%m/%Y"),
+        "categoria": "",
+        "descripcio": "",
+    }
+
+
+def _url_de_tornada(data):
+    """Dashboard del mes del moviment si l'acció ve d'allà; si no, el llistat."""
+    if request.args.get("torna") == "dashboard":
+        return url_for("dashboard.index", mes=data[:7])
+    return url_for("moviments.index")
+
+
 @bp.get("")
 def index():
     db = get_db()
@@ -106,7 +127,7 @@ def index():
     return render_template(
         "moviments/index.html",
         moviments=_cerca_moviments(db, filtres, pagina),
-        categories=_categories_agrupades(db),
+        categories=categories_agrupades(db),
         filtres=filtres,
         filtres_url={clau: valor for clau, valor in filtres.items() if valor},
         pagina=pagina,
@@ -167,7 +188,7 @@ def _mostra_formulari(db, titol, valors, errors=None):
         titol=titol,
         valors=valors,
         errors=errors or {},
-        categories=_categories_agrupades(db),
+        categories=categories_agrupades(db),
     )
     return html, 400 if errors else 200
 
@@ -187,14 +208,7 @@ def _obte_moviment_o_404(db, moviment_id):
 def nou():
     db = get_db()
     if request.method == "GET":
-        valors = {
-            "tipus": "despesa",
-            "import": "",
-            "data": date.today().strftime("%d/%m/%Y"),
-            "categoria": "",
-            "descripcio": "",
-        }
-        return _mostra_formulari(db, "Nou moviment", valors)
+        return _mostra_formulari(db, "Nou moviment", valors_inicials())
 
     valors = _valors_del_formulari()
     dades, errors = _valida_moviment(db, valors)
@@ -209,7 +223,7 @@ def nou():
     )
     db.commit()
     flash("Moviment creat.", "ok")
-    return redirect(url_for("moviments.index"))
+    return redirect(_url_de_tornada(dades["data"]))
 
 
 @bp.route("/<int:moviment_id>/editar", methods=["GET", "POST"])
@@ -239,14 +253,14 @@ def editar(moviment_id):
     )
     db.commit()
     flash("Moviment actualitzat.", "ok")
-    return redirect(url_for("moviments.index"))
+    return redirect(_url_de_tornada(dades["data"]))
 
 
 @bp.post("/<int:moviment_id>/esborrar")
 def esborrar(moviment_id):
     db = get_db()
-    _obte_moviment_o_404(db, moviment_id)
+    moviment = _obte_moviment_o_404(db, moviment_id)
     db.execute("DELETE FROM moviment WHERE id = ?", (moviment_id,))
     db.commit()
     flash("Moviment esborrat.", "ok")
-    return redirect(url_for("moviments.index"))
+    return redirect(_url_de_tornada(moviment["data"]))
