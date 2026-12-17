@@ -8,7 +8,7 @@ bp = Blueprint("categories", __name__, url_prefix="/categories")
 
 PALETA_COLORS = {
     "ingres": ["#2E7D32", "#388E3C", "#43A047", "#66BB6A", "#1B5E20", "#81C784", "#A5D6A7", "#4CAF50"],
-    "despesa": ["#D32F2F", "#E53935", "#F44336", "#EF5350", "#C62828", "#B71C1C", "#E57373", "#FF7043"],
+    "despesa": ["#257DE0", "#F47230", "#00B894", "#F2A600", "#EE7FAC", "#008A17", "#6A4CE2", "#EC4647"],
 }
 
 

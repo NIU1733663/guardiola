@@ -10,12 +10,12 @@ CATEGORIES_PREDETERMINADES = [
     ("Beca", "ingres", "#388E3C"),
     ("Classes particulars", "ingres", "#43A047"),
     ("Altres ingressos", "ingres", "#66BB6A"),
-    ("Menjar", "despesa", "#D32F2F"),
-    ("Transport", "despesa", "#E53935"),
-    ("Oci", "despesa", "#F44336"),
-    ("Menjar fora", "despesa", "#EF5350"),
-    ("Estudis", "despesa", "#C62828"),
-    ("Altres despeses", "despesa", "#B71C1C"),
+    ("Menjar", "despesa", "#257DE0"),
+    ("Transport", "despesa", "#F47230"),
+    ("Oci", "despesa", "#00B894"),
+    ("Menjar fora", "despesa", "#F2A600"),
+    ("Estudis", "despesa", "#EE7FAC"),
+    ("Altres despeses", "despesa", "#008A17"),
 ]
 
 
