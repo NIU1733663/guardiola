@@ -46,6 +46,11 @@ def centims_a_text(centims):
     return f"{signe}{enters},{valor % 100:02d} €"
 
 
+def centims_a_decimal(centims):
+    """Import sense símbol ni separador de milers (per al CSV): 123456 -> "1234,56"."""
+    return f"{centims // 100},{centims % 100:02d}"
+
+
 def _converter_data(text, format_entrada, format_sortida):
     try:
         data = datetime.strptime(text, format_entrada)

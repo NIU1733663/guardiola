@@ -87,7 +87,7 @@ Llegenda: `RF` = requisit funcional · `RNF` = requisit no funcional · `dep.` =
 
 **Exportació**
 
-- [ ] **T33** · Ruta `GET /exportar?mes=AAAA-MM` que descarrega `moviments_AAAA-MM.csv` (UTF-8, separador `;`, decimals amb coma, columnes `data;tipus;categoria;descripcio;import`), i botó "Exportar CSV" al menú. Tests: escenaris "Exportar els moviments d'un mes" i "Exportar un mes sense moviments". *(RF-27 · dep. T23, T05)*
+- [x] **T33** · Ruta `GET /exportar?mes=AAAA-MM` que descarrega `moviments_AAAA-MM.csv` (UTF-8, separador `;`, decimals amb coma, columnes `data;tipus;categoria;descripcio;import`), i botó "Exportar CSV" al menú. Tests: escenaris "Exportar els moviments d'un mes" i "Exportar un mes sense moviments". *(RF-27 · dep. T23, T05)*
 
 **Tancament de l'Increment 2**
 

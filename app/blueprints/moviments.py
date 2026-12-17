@@ -129,6 +129,7 @@ def index():
         moviments=_cerca_moviments(db, filtres, pagina),
         categories=categories_agrupades(db),
         filtres=filtres,
+        mes=filtres["mes"],
         filtres_url={clau: valor for clau, valor in filtres.items() if valor},
         pagina=pagina,
         total_pagines=total_pagines,
