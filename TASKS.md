@@ -22,7 +22,7 @@ Llegenda: `RF` = requisit funcional · `RNF` = requisit no funcional · `dep.` =
 
 **Base del projecte**
 
-- [ ] **T01** · Crear l'estructura del projecte: paquet `app/` amb la *factory* `create_app(test_config=None)`, fitxer `run.py`, `.gitignore` (`instance/`, `__pycache__/`, `.pytest_cache/`) i ruta `/` que redirigeix a `/dashboard`. Crear `tests/conftest.py` amb les fixtures `app` (base de dades temporal) i `client`. Test: `GET /` retorna 302 cap a `/dashboard`. *(RNF-01, RNF-05 · dep. —)*
+- [x] **T01** · Crear l'estructura del projecte: paquet `app/` amb la *factory* `create_app(test_config=None)`, fitxer `run.py`, `.gitignore` (`instance/`, `__pycache__/`, `.pytest_cache/`) i ruta `/` que redirigeix a `/dashboard`. Crear `tests/conftest.py` amb les fixtures `app` (base de dades temporal) i `client`. Test: `GET /` retorna 302 cap a `/dashboard`. *(RNF-01, RNF-05 · dep. —)*
 - [ ] **T02** · Crear `app/db.py` amb `get_db()`, `close_db()` i `init_db()`, activant `PRAGMA foreign_keys = ON` a cada connexió, i la comanda `flask --app run init-db`. Test: després d'`init_db()`, les claus foranes estan activades. *(RNF-01, RNF-04 · dep. T01)*
 - [ ] **T03** · Crear `app/schema.sql` amb les taules `categoria` i `moviment`, amb totes les restriccions de la secció 3.1 (CHECK, UNIQUE, FOREIGN KEY ON DELETE RESTRICT) i un índex sobre `moviment(data)`. Test: inserir un moviment amb `import_centims = 0` o amb una categoria inexistent llança `sqlite3.IntegrityError`. *(RNF-01 · dep. T02)*
 - [ ] **T04** · Inserir les 10 categories predeterminades (4 d'ingrés i 6 de despesa), amb el seu color, en inicialitzar la base de dades per primer cop. Test: escenari "Categories precarregades en el primer inici". *(RF-01 · dep. T03)*
