@@ -49,6 +49,9 @@
       <td class="import import-{{ moviment.tipus }}">{{ '+' if moviment.tipus == 'ingres' else '' }}{{ moviment.import_centims|euros }}</td>
       <td class="accions">
         <a href="{{ url_for('moviments.editar', moviment_id=moviment.id) }}">Editar</a>
+        <form method="post" action="{{ url_for('moviments.esborrar', moviment_id=moviment.id) }}" class="inline-form" onsubmit="return confirm('Vols esborrar aquest moviment?')">
+          <button type="submit">Esborrar</button>
+        </form>
       </td>
     </tr>
     {% endfor %}

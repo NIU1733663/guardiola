@@ -438,3 +438,34 @@ def test_rf08_editar_moviment_inexistent_retorna_404(client, app):
     assert client.get("/moviments/9999/editar").status_code == 404
     resposta = client.post("/moviments/9999/editar", data=_formulari_sopar(oci))
     assert resposta.status_code == 404
+
+
+def test_rf09_esborrar_un_moviment_amb_confirmacio(client, app):
+    with app.app_context():
+        init_db()
+        db = get_db()
+        _insertar_moviment(
+            db, _id_categoria(db, "Oci"), "despesa", "2026-12-05", "Cinema"
+        )
+        db.commit()
+        moviment_id = db.execute("SELECT id FROM moviment").fetchone()["id"]
+
+    cos = client.get("/moviments").get_data(as_text=True)
+    assert "Cinema" in cos
+    assert f'action="/moviments/{moviment_id}/esborrar"' in cos
+    assert 'onsubmit="return confirm(' in cos
+
+    resposta = client.post(
+        f"/moviments/{moviment_id}/esborrar", follow_redirects=True
+    )
+
+    assert resposta.status_code == 200
+    assert "Cinema" not in resposta.get_data(as_text=True)
+
+
+def test_rf09_esborrar_nomes_per_post_i_404_si_no_existeix(client, app):
+    with app.app_context():
+        init_db()
+
+    assert client.get("/moviments/1/esborrar").status_code == 405
+    assert client.post("/moviments/1/esborrar").status_code == 404

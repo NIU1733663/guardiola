@@ -240,3 +240,13 @@ def editar(moviment_id):
     db.commit()
     flash("Moviment actualitzat.", "ok")
     return redirect(url_for("moviments.index"))
+
+
+@bp.post("/<int:moviment_id>/esborrar")
+def esborrar(moviment_id):
+    db = get_db()
+    _obte_moviment_o_404(db, moviment_id)
+    db.execute("DELETE FROM moviment WHERE id = ?", (moviment_id,))
+    db.commit()
+    flash("Moviment esborrat.", "ok")
+    return redirect(url_for("moviments.index"))
