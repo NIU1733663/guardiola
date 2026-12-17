@@ -2,6 +2,8 @@ import os
 
 from flask import Flask, redirect
 
+from app import db
+
 
 def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
@@ -14,6 +16,9 @@ def create_app(test_config=None):
         app.config.from_pyfile("config.py", silent=True)
     else:
         app.config.from_mapping(test_config)
+
+    os.makedirs(app.instance_path, exist_ok=True)
+    db.init_app(app)
 
     @app.route("/")
     def arrel():
