@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titol %}Nou objectiu · Guardiola{% endblock %}
+{% block contingut %}
+<h1>Nou objectiu d'estalvi</h1>
+
+<form method="post" class="formulari" novalidate>
+  {% for camp, etiqueta in [
+    ('nom', 'Nom'),
+    ('import', 'Import objectiu (€)'),
+    ('data_limit', 'Data límit (DD/MM/AAAA, opcional)'),
+  ] %}
+  <div class="camp">
+    <label for="{{ camp }}">{{ etiqueta }}</label>
+    <input id="{{ camp }}" name="{{ camp }}" type="text" value="{{ valors[camp] }}">
+    {% if errors[camp] %}<p class="error-camp">{{ errors[camp] }}</p>{% endif %}
+  </div>
+  {% endfor %}
+
+  <div class="accions-formulari">
+    <button type="submit">Desar</button>
+    <a href="{{ url_for('objectius.index') }}">Cancel·lar</a>
+  </div>
+</form>
+{% endblock %}

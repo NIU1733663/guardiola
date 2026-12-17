@@ -5,7 +5,7 @@ from werkzeug.exceptions import NotFound
 
 from app import db
 from app.blueprints import categories, dashboard, moviments, objectius, pressupostos
-from app.format import centims_a_text
+from app.format import centims_a_text, iso_a_data
 
 
 def create_app(test_config=None):
@@ -23,6 +23,7 @@ def create_app(test_config=None):
     os.makedirs(app.instance_path, exist_ok=True)
     db.init_app(app)
     app.jinja_env.filters["euros"] = centims_a_text
+    app.jinja_env.filters["data"] = iso_a_data
 
     app.register_blueprint(categories.bp)
     app.register_blueprint(dashboard.bp)

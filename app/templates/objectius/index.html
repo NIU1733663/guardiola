@@ -1,5 +1,20 @@
 {% extends "base.html" %}
 {% block titol %}Objectius · Guardiola{% endblock %}
 {% block contingut %}
-<h1>Objectius</h1>
+<div class="capcalera-pagina">
+  <h1>Objectius d'estalvi</h1>
+  <a class="boto" href="{{ url_for('objectius.nou') }}">Nou objectiu</a>
+</div>
+
+<div class="targetes">
+  {% for objectiu in objectius %}
+  <article class="targeta objectiu">
+    <h2>{{ objectiu.nom }}</h2>
+    <p>Objectiu: {{ objectiu.import_objectiu_centims|euros }}</p>
+    {% if objectiu.data_limit %}<p>Data límit: {{ objectiu.data_limit|data }}</p>{% endif %}
+  </article>
+  {% else %}
+  <p>Encara no hi ha cap objectiu d'estalvi.</p>
+  {% endfor %}
+</div>
 {% endblock %}

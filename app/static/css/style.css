@@ -192,3 +192,6 @@ h1 { margin-top: 0; }
 .avis { font-weight: 600; }
 .avis-taronja { color: #9a3412; }
 .avis-vermell { color: var(--error); }
+
+.objectiu h2 { font-size: 1.15rem; color: var(--text); }
+.objectiu p { margin: 0.5rem 0 0; }
