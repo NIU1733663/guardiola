@@ -1,5 +1,26 @@
 {% extends "base.html" %}
 {% block titol %}Dashboard · Guardiola{% endblock %}
 {% block contingut %}
-<h1>Dashboard</h1>
+<div class="capcalera-pagina">
+  <h1>Resum del mes {{ mes }}</h1>
+  <form method="get" action="{{ url_for('dashboard.index') }}" class="selector-mes">
+    <label for="mes">Mes</label>
+    <input id="mes" name="mes" type="month" placeholder="AAAA-MM" value="{{ mes }}">
+    <button type="submit">Veure</button>
+  </form>
+</div>
+
+<section class="targetes" aria-label="Resum del mes">
+  {% for titol, import_centims in [
+    ('Ingressos del mes', resum.ingressos),
+    ('Despeses del mes', resum.despeses),
+    ('Saldo del mes', resum.saldo),
+    ('Saldo acumulat', resum.saldo_acumulat),
+  ] %}
+  <article class="targeta">
+    <h2>{{ titol }}</h2>
+    <p class="targeta-import">{{ import_centims|euros }}</p>
+  </article>
+  {% endfor %}
+</section>
 {% endblock %}

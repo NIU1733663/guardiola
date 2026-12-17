@@ -151,3 +151,26 @@ h1 { margin-top: 0; }
 .filtres .camp { margin: 0; min-width: 160px; }
 
 .paginacio { display: flex; gap: 1rem; justify-content: center; margin: 1rem 0; }
+
+.selector-mes { display: flex; gap: 0.5rem; align-items: center; }
+.selector-mes input {
+  padding: 0.5rem;
+  border: 1px solid var(--vora);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.targetes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 2rem;
+}
+.targeta {
+  padding: 1rem;
+  background: var(--blanc);
+  border: 1px solid var(--vora);
+  border-radius: 8px;
+}
+.targeta h2 { margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--suau); }
+.targeta-import { margin: 0.35rem 0 0; font-size: 1.5rem; font-weight: 700; }
