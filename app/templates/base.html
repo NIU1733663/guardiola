@@ -11,11 +11,11 @@
       <div class="contenidor capcalera-contingut">
         <p class="marca">Guardiola</p>
         <nav class="menu" aria-label="Navegació principal">
-          <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
-          <a href="{{ url_for('moviments.index') }}">Moviments</a>
-          <a href="{{ url_for('categories.index') }}">Categories</a>
-          <a href="{{ url_for('pressupostos.index') }}">Pressupostos</a>
-          <a href="{{ url_for('objectius.index') }}">Objectius</a>
+          <a href="{{ url_for('dashboard.index') }}"{% if request.blueprint == 'dashboard' %} aria-current="page"{% endif %}>Dashboard</a>
+          <a href="{{ url_for('moviments.index') }}"{% if request.blueprint == 'moviments' %} aria-current="page"{% endif %}>Moviments</a>
+          <a href="{{ url_for('categories.index') }}"{% if request.blueprint == 'categories' %} aria-current="page"{% endif %}>Categories</a>
+          <a href="{{ url_for('pressupostos.index') }}"{% if request.blueprint == 'pressupostos' %} aria-current="page"{% endif %}>Pressupostos</a>
+          <a href="{{ url_for('objectius.index') }}"{% if request.blueprint == 'objectius' %} aria-current="page"{% endif %}>Objectius</a>
           <a href="{{ url_for('exportar.index', mes=mes or none) }}">Exportar CSV</a>
         </nav>
       </div>
